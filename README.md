@@ -49,7 +49,7 @@ Sundown, Holloway Ranch, Iron Creek, Old Gold Mine, Mirror Lake, Blackwater Mars
 
 ## If it runs slowly
 
-The game always draws at the screen's full sharpness. Make sure hardware acceleration is turned on in your browser. The pause screen shows the frame rate, the drawing size and the browser, which helps when reporting a problem.
+The game always draws at the screen's full sharpness. Make sure hardware acceleration is turned on in your browser. The pause screen shows the frame rate, the drawing size and the browser, which helps when reporting a problem. Its **Speed test** button shows which part of the drawing is slow on your device.
 
 ## Project layout
 

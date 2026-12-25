@@ -71,11 +71,22 @@ function paintedBox(c){
   return[l,t,r-l,b-t];
 }
 const main_=g,wholeImage=main_.drawImage;
+/* A finished picture is also kept as an ImageBitmap. It can never change, so the browser can hold on to
+   it instead of preparing the canvas afresh each time, which Firefox in particular is slow at. */
+const BITS=new WeakMap();let useBits=typeof createImageBitmap==='function';
+function bitmap(c){
+  if(!useBits)return c;
+  let b=BITS.get(c);
+  if(b===undefined){BITS.set(c,null);createImageBitmap(c).then(v=>BITS.set(c,v),()=>{})}
+  return b||c;
+}
 main_.drawImage=function(c,x,y,w,h){
-  if(arguments.length!==5||!(c instanceof HTMLCanvasElement))return wholeImage.apply(this,arguments);
+  if(!(c instanceof HTMLCanvasElement))return wholeImage.apply(this,arguments);
+  if(arguments.length===3)return wholeImage.call(this,bitmap(c),x,y);
+  if(arguments.length!==5)return wholeImage.apply(this,arguments);
   let box=BOXES.get(c);if(!box){box=paintedBox(c);light(c,box);BOXES.set(c,box)}
   const[l,t,bw,bh]=box,kx=w/c.width,ky=h/c.height;
-  wholeImage.call(this,c,l,t,bw,bh,x+l*kx,y+t*ky,bw*kx,bh*ky);
+  wholeImage.call(this,bitmap(c),l,t,bw,bh,x+l*kx,y+t*ky,bw*kx,bh*ky);
 };
 
 /* ===== sunlight, painted onto each cached picture once =====

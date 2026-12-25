@@ -96,3 +96,34 @@ const _pauseFeel=pause;pause=function(){
   _pauseFeel();const r=speedReport();if(!r)return;
   const p=document.createElement('p');p.textContent=r;p.style.cssText='font-size:13px;text-align:center;opacity:.8;margin:0 0 8px';const h=$('card').querySelector('h2');h?h.after(p):$('card').prepend(p);
 };
+
+/* ===== speed test: switch one part off at a time and see which one is costing the frames ===== */
+const PARTS=[
+  ['Everything on',null],
+  ['Old way of drawing pictures',()=>{useBits=false;return()=>{useBits=true}}],
+  ['No ground',()=>{const f=drawGround;drawGround=()=>{};return()=>drawGround=f}],
+  ['No pictures',()=>{const f=main_.drawImage;main_.drawImage=()=>{};return()=>main_.drawImage=f}],
+  ['No shapes or lines',()=>{main_.fill=main_.stroke=()=>{};return()=>{delete main_.fill;delete main_.stroke}}],
+  ['No panels',()=>{const l=[...document.body.children].filter(e=>e!==cv&&e.tagName!=='SCRIPT'&&e.style.visibility!=='hidden');l.forEach(e=>e.style.visibility='hidden');return()=>l.forEach(e=>e.style.visibility='')}]
+];
+let testing=false;
+const sample=ms=>new Promise(done=>{let from=0,n=0;const t0=performance.now();(function f(t){
+  if(t-t0>600){if(!from)from=t;else n++}
+  if(t-t0<600+ms)requestAnimationFrame(f);else done(n?Math.round(n*1000/(t-from)):0)})(t0)});
+async function speedTest(){
+  if(testing)return;testing=true;
+  /* the game stays paused, so nothing can hurt you while the card is out of the way */
+  $('modal').style.display='none';toast('Speed test: please wait about 18 seconds');
+  const rows=[];
+  for(const[name,off]of PARTS){
+    const undo=off&&off();
+    try{rows.push([name,await sample(2000)])}finally{undo&&undo()}
+  }
+  testing=false;
+  menu(`<h2>Speed test</h2><p>Frames per second with each part switched off. Please send a screenshot of this.</p><dl>${rows.map(([n,v])=>`<dt>${n}</dt><dd>${v} fps</dd>`).join('')}</dl><p style="font-size:13px">${cv.width}×${cv.height} · ${(navigator.userAgent.match(/(Firefox|Edg|Chrome|Safari)\/\d+/)||['browser'])[0]}</p>`,[['Back to the trail',close]]);
+}
+const _pauseTest=pause;pause=function(){
+  if(testing)return;
+  _pauseTest();const b=document.createElement('button');b.textContent='Speed test (18 seconds)';b.onclick=speedTest;
+  const first=$('card').querySelector('button');first?first.after(b):$('card').appendChild(b);
+};
