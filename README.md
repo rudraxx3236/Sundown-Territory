@@ -1,0 +1,64 @@
+# Sundown Territory
+
+An original isometric western that runs in the browser. Ride between towns, take bounties and quests, hunt, catch the train and stay on the right side of the law, or don't.
+
+It is plain JavaScript drawn on a canvas, with no libraries and no build step.
+
+## Play
+
+1. Download or clone this repository.
+2. Open `index.html` in a modern browser.
+3. Choose **Start a new trail**.
+
+Progress is saved in your browser. The fonts load from Google Fonts, so the lettering looks different offline.
+
+## Controls
+
+| Key | Action |
+|---|---|
+| W A S D or arrow keys | Move |
+| Shift | Run or gallop |
+| E | Use or talk |
+| F | Whistle or mount |
+| Mouse | Aim and fire |
+| 1 to 5 | Pick a gun or item |
+| Tab | Next gun |
+| R | Reload |
+| X | Fan the hammer |
+| Space | Steady Hand |
+| C | Dodge or rear |
+| G | Dynamite |
+| Z | Lasso |
+| T | Tonic |
+| V | Bandana |
+| I | Satchel |
+| M | Map |
+| J | Journal |
+| L | Quests |
+| N | Sound |
+| + and - | Zoom |
+| Esc | Pause |
+
+Keys can be changed in the game's control settings. Touch screens get on-screen buttons.
+
+## Places to find
+
+Sundown, Holloway Ranch, Iron Creek, Old Gold Mine, Mirror Lake, Blackwater Marsh, Pinecrest Timber, Stone Circle and the Wrecked Wagon Train.
+
+## If it runs slowly
+
+Use the **Graphics** button on the title or pause screen and choose **Fast**.
+
+## Project layout
+
+`index.html` holds the page and the core game. The other scripts add to it and are loaded in order, so keep the order of the `<script>` tags.
+
+| File | What it covers |
+|---|---|
+| `extras.js`, `story.js`, `trails.js`, `frontier.js` | Weapons, activities, story, quests and frontier systems |
+| `world.js`, `towns.js`, `bustle.js` | Map, towns, townsfolk and animals |
+| `art.js`, `detail.js`, `life.js`, `textures.js` | Scenery, buildings and ground |
+| `anim.js`, `dir.js`, `horse.js` | Train and character animation |
+| `ui.js`, `hud2.js`, `front.js` | Title screen, controls and HUD |
+| `nav.js` | How people and animals get around obstacles |
+| `fast.js` | Drawing speed-ups, and starts the game (load it last) |
