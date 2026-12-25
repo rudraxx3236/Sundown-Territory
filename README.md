@@ -10,7 +10,7 @@ It is plain JavaScript drawn on a canvas, with no libraries and no build step.
 2. Open `index.html` in a modern browser.
 3. Choose **Start a new trail**.
 
-Progress is saved in your browser. The fonts load from Google Fonts, so the lettering looks different offline.
+Progress is saved in your browser. The game pauses when you switch to another tab. The fonts load from Google Fonts, so the lettering looks different offline.
 
 ## Controls
 
@@ -41,13 +41,15 @@ Progress is saved in your browser. The fonts load from Google Fonts, so the lett
 
 Keys can be changed in the game's control settings. Touch screens get on-screen buttons.
 
+Open the map and tap anywhere to set a marker. The arrow and compass lead you to it.
+
 ## Places to find
 
 Sundown, Holloway Ranch, Iron Creek, Old Gold Mine, Mirror Lake, Blackwater Marsh, Pinecrest Timber, Stone Circle and the Wrecked Wagon Train.
 
 ## If it runs slowly
 
-Use the **Graphics** button on the title or pause screen and choose **Fast**.
+The game always draws at the screen's full sharpness. Make sure hardware acceleration is turned on in your browser. The pause screen shows the frame rate, the drawing size and the browser, which helps when reporting a problem.
 
 ## Project layout
 
@@ -60,5 +62,7 @@ Use the **Graphics** button on the title or pause screen and choose **Fast**.
 | `art.js`, `detail.js`, `life.js`, `textures.js` | Scenery, buildings and ground |
 | `anim.js`, `dir.js`, `horse.js` | Train and character animation |
 | `ui.js`, `hud2.js`, `front.js` | Title screen, controls and HUD |
+| `scenery.js` | Extra ground detail |
+| `feel.js` | Hit feedback, map markers, ambient sound, auto-pause and the speed line |
 | `nav.js` | How people and animals get around obstacles |
-| `fast.js` | Drawing speed-ups, and starts the game (load it last) |
+| `fast.js` | Cached drawing, lighting and shadows, and starts the game (load it last) |
