@@ -4,8 +4,8 @@
 #stats,#ammo,#goal{display:none!important}
 .plate{position:absolute;background:linear-gradient(160deg,#3a2416ee,#1c100aee);border:1px solid #c9a15a;box-shadow:0 0 0 3px #1c100acc,0 0 0 4px #8a6a3a88,0 6px 18px #0008;color:#f0dfb4;border-radius:6px}
 #dials{position:absolute;left:calc(12px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:flex-end}
-.dial{width:62px;height:62px;filter:drop-shadow(0 3px 5px #000a)}.dial.low{animation:pulse .8s infinite alternate}
-@keyframes pulse{to{filter:drop-shadow(0 0 9px #ff3a20)}}
+.dial{width:62px;height:62px;border-radius:50%;box-shadow:0 3px 6px #000a}.dial.low{animation:pulse .8s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 9px 3px #ff3a20}}
 #horseDial{width:48px;height:48px}
 #purseBox{left:calc(16px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));padding:8px 14px 10px;min-width:176px}
 #cash{font:400 24px 'Rye',serif;color:#ffd77a;line-height:1.1}

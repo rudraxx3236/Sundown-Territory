@@ -16,7 +16,7 @@
 #watch{left:calc(8px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));width:222px;height:196px;transform:scale(var(--hs));transform-origin:0 100%;position:absolute}
 #face{position:absolute;left:0;bottom:0;width:176px;height:196px}
 #watch #map{position:absolute!important;left:18px!important;top:38px!important;right:auto!important;width:140px!important;height:140px!important;border:0!important;box-shadow:inset 0 0 14px #5a3a1e!important;background:none}
-.core{position:absolute;width:40px;height:40px;filter:drop-shadow(0 3px 4px #000a)}.core.low{animation:pulse .8s infinite alternate}.core.far{opacity:.45}
+.core{position:absolute;width:40px;height:40px;border-radius:50%;box-shadow:0 3px 5px #000a}.core.low{animation:pulse .8s infinite alternate}.core.far{opacity:.45}
 #honorBar{left:50%;bottom:calc(14px + 92px * var(--hs) + env(safe-area-inset-bottom));transform:translateX(-50%) scale(var(--hs));transform-origin:50% 100%;width:236px;height:34px;display:flex;align-items:center;gap:8px;padding:0 8px}
 #honorTrack{position:relative;flex:1;height:8px;border:1px solid #5a3a1e;background:linear-gradient(90deg,#8c1e12 0,#c47a5a 49%,#f5e8c6 49% 51%,#a89a7a 51%,#5a5648)}
 #honorTrack i{position:absolute;top:-8px;width:7px;height:22px;margin-left:-4px;background:linear-gradient(90deg,#8a6a2a,#f0d88a,#8a6a2a);border:1px solid #3a2410;border-radius:4px;transition:left .3s}

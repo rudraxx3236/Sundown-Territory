@@ -8,13 +8,30 @@ function posed(key,[l,t,w,h],paint,x,y){
   const k=Math.round(g.getTransform().a*4)/4||1;key+='|'+k;
   let c=POSES.get(key);
   if(c){POSES.delete(key);POSES.set(key,c)}else{
-    if(POSES.size>=500)POSES.delete(POSES.keys().next().value);
+    if(POSES.size>=900)POSES.delete(POSES.keys().next().value);
     c=document.createElement('canvas');c.width=Math.ceil(w*k);c.height=Math.ceil(h*k);
     const main=g;g=c.getContext('2d');g.setTransform(k,0,0,k,l*k,t*k);
     try{paint()}finally{g=main}
     POSES.set(key,c);
+    measureOnce(key,c,Math.ceil(9*k));
   }
   g.drawImage(c,x-l,y-t,c.width/k,c.height/k);
+}
+/* Reading a picture back to find its painted part is the slow step, so it is done once per figure and
+   direction. The other walking steps reuse that rectangle, with room to spare for swinging legs. */
+const SHAPES=new Map();
+function measureOnce(key,c,pad){
+  const part=key.split('|');
+  if(part[0]==='m'||part[0]==='b')part.splice(part.length-2,1);
+  const group=part.join('|');
+  let box=SHAPES.get(group);
+  if(!box){
+    gUsedFresh=true;
+    let[l,t,w,h]=paintedBox(c);
+    const r=Math.min(c.width,l+w+pad),b=Math.min(c.height,t+h+pad);l=Math.max(0,l-pad);t=Math.max(0,t-pad);
+    box=[l,t,r-l,b-t];if(SHAPES.size>3000)SHAPES.clear();SHAPES.set(group,box);
+  }
+  light(c,box);BOXES.set(c,box);
 }
 const TURN=Math.PI/8,aim=f=>((Math.round(f/TURN)%16)+16)%16,STEPS=10;
 const stride=e=>gait(e)>.3?(Math.floor(e.walk/(Math.PI*2)*STEPS)%STEPS+STEPS)%STEPS:-1;
@@ -56,9 +73,68 @@ function paintedBox(c){
 const main_=g,wholeImage=main_.drawImage;
 main_.drawImage=function(c,x,y,w,h){
   if(arguments.length!==5||!(c instanceof HTMLCanvasElement))return wholeImage.apply(this,arguments);
-  let box=BOXES.get(c);if(!box){box=paintedBox(c);BOXES.set(c,box)}
+  let box=BOXES.get(c);if(!box){box=paintedBox(c);light(c,box);BOXES.set(c,box)}
   const[l,t,bw,bh]=box,kx=w/c.width,ky=h/c.height;
   wholeImage.call(this,c,l,t,bw,bh,x+l*kx,y+t*ky,bw*kx,bh*ky);
 };
+
+/* ===== sunlight, painted onto each cached picture once =====
+   Warm light from the upper left and cool shade toward the lower right, only where there is already paint. */
+function light(c,[l,t,w,h]){
+  const k=c.getContext('2d');k.save();k.setTransform(1,0,0,1,0,0);k.globalCompositeOperation='source-atop';
+  const q=k.createLinearGradient(l,t,l+w*.55,t+h);
+  q.addColorStop(0,'rgba(255,226,165,.38)');q.addColorStop(.45,'rgba(255,226,165,0)');q.addColorStop(1,'rgba(36,14,48,.30)');
+  k.fillStyle=q;k.fillRect(l,t,w,h);
+  /* a dark rim behind the figure, so it stands out from the ground */
+  if(!rimCanvas){rimCanvas=document.createElement('canvas')}
+  if(rimCanvas.width<c.width||rimCanvas.height<c.height){rimCanvas.width=Math.max(rimCanvas.width,c.width);rimCanvas.height=Math.max(rimCanvas.height,c.height)}
+  const n=rimCanvas.getContext('2d');n.globalCompositeOperation='source-over';n.clearRect(0,0,rimCanvas.width,rimCanvas.height);n.drawImage(c,0,0);
+  n.globalCompositeOperation='source-in';n.fillStyle='#1a0b05';n.fillRect(0,0,rimCanvas.width,rimCanvas.height);
+  k.globalCompositeOperation='destination-over';k.globalAlpha=.75;
+  const d=Math.max(1,Math.round(c.width/Math.max(96,c.width/2)));
+  for(const[x,y]of[[-d,0],[d,0],[0,-d],[0,d]])k.drawImage(rimCanvas,0,0,c.width,c.height,x,y,c.width,c.height);
+  k.restore();
+}
+let rimCanvas=null;
+
+/* ===== soft shadows: one blurred disc, stretched to size ===== */
+const SHADE=document.createElement('canvas');SHADE.width=SHADE.height=64;
+{const k=SHADE.getContext('2d'),q=k.createRadialGradient(32,32,6,32,32,32);q.addColorStop(0,'rgba(28,12,4,.42)');q.addColorStop(.6,'rgba(28,12,4,.30)');q.addColorStop(1,'rgba(28,12,4,0)');k.fillStyle=q;k.fillRect(0,0,64,64)}
+shadow=function(x,y,rx,ry){
+  const s=clamp((time-12)/6,-1,1),a=rx*(1+Math.abs(s)*.6)*1.2,b=ry*1.25;
+  wholeImage.call(g,SHADE,x+s*rx*.7-a,y+1-b,a*2,b*2);
+};
+
+/* ===== scenery that never moves: draw it once instead of every frame ===== */
+const STILL=new Set(['tent','crate','orecart','wreck','coach','dock','lamp']);
+function stillArt(key,o,paint){
+  const p=iso(o.x,o.y);
+  posed(key,[100,130,200,170],()=>{g.translate(-p.x,-p.y);paint()},p.x,p.y);
+}
+const _propFast=drawProp;drawProp=function(o){
+  if(o.k!=='tent'&&o.k!=='crate')return _propFast(o);
+  stillArt('p|'+o.k,o,()=>_propFast(o));
+};
+const _siteFast=drawSite;drawSite=function(o){
+  const k=o.k;
+  if(!STILL.has(k)&&k!=='post')return _siteFast(o);
+  stillArt('s|'+k+(o.y>87?'s':''),o,()=>_siteFast(o));
+};
+
+/* ===== prepare buildings before they scroll into view ===== */
+const spare=document.createElement('canvas').getContext('2d'),warmed=new WeakMap();
+function warmBuilding(){
+  const night=time>18.5||time<6;
+  for(const b of buildings){
+    if(warmed.get(b)===night||Math.abs((b.x-b.y)*32-cam.x)>W/Z+300||Math.abs((b.x+b.y)*16-cam.y)>H/Z+300)continue;
+    warmed.set(b,night);
+    /* draw it out of sight, then measure and light whatever picture that produced */
+    const main=g,draw=spare.drawImage;let made=null;
+    spare.drawImage=function(c){if(c instanceof HTMLCanvasElement)made=c};
+    g=spare;try{drawBuilding(b)}finally{g=main;spare.drawImage=draw}
+    if(made&&!BOXES.has(made)){const box=paintedBox(made);light(made,box);BOXES.set(made,box)}
+    return;
+  }
+}
 
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);

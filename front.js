@@ -275,34 +275,58 @@ function bakeGround(tx,ty){
     for(let cy=0;cy<N/CH;cy++)for(let cx=0;cx<N/CH;cx++){
       const o=iso(cx*CH+CH/2,cy*CH+CH/2);if(o.x+hw<x0||o.x-hw>x1||o.y+hh<y0||o.y-hh>y1)continue;
       const key=cx+cy*99;let ch=chunks.get(key);
-      if(!ch){ch=makeChunk(cx,cy);chunks.set(key,ch);if(chunks.size>40)chunks.delete(chunks.keys().next().value)}
+      if(!ch){ch=makeChunk(cx,cy);chunks.set(key,ch);if(chunks.size>60)chunks.delete(chunks.keys().next().value)}
       g.drawImage(ch.c,ch.x,ch.y,ch.w,ch.h);
     }
     if(near)paintRange(true,x0,y0,x1,y1);
   }finally{g=main}
   return c;
 }
+/* the first piece of terrain a tile still lacks, so that it can be made on a frame of its own */
+function missingChunk(tx,ty){
+  const x0=tx*gSize,y0=ty*gSize,x1=x0+gSize,y1=y0+gSize,hw=CH*TW/2+48,hh=CH*TH/2+40;
+  for(let cy=0;cy<N/CH;cy++)for(let cx=0;cx<N/CH;cx++){
+    const o=iso(cx*CH+CH/2,cy*CH+CH/2);if(o.x+hw<x0||o.x-hw>x1||o.y+hh<y0||o.y-hh>y1)continue;
+    if(!chunks.has(cx+cy*99))return[cx,cy];
+  }
+}
+let gUsedFresh=false,aheadJob=null;
+const heading={x:1,y:0,px:0,py:0};
+function prepare(x0,y0,x1,y1,get){
+  const dx=cam.x-heading.px,dy=cam.y-heading.py;heading.px=cam.x;heading.py=cam.y;
+  if(Math.hypot(dx,dy)>.3&&Math.hypot(dx,dy)<60){heading.x=dx;heading.y=dy}
+  const sx=Math.sign(Math.round(heading.x/Math.hypot(heading.x,heading.y)*1.4)),sy=Math.sign(Math.round(heading.y/Math.hypot(heading.x,heading.y)*1.4));
+  let best=null,score=1e9;
+  /* one tile all round, and a second one on the side you are moving toward */
+  for(let y=y0-1-(sy<0);y<=y1+1+(sy>0);y++)for(let x=x0-1-(sx<0);x<=x1+1+(sx>0);x++){
+    if(gtiles.has(x+','+y))continue;
+    const ring=Math.max(x0-x,x-x1,y0-y,y-y1,0),d=ring*1e4+Math.hypot(x*gSize+gSize/2-(cam.x+sx*400),y*gSize+gSize/2-(cam.y+sy*300));
+    if(d<score){score=d;best=[x,y]}
+  }
+  if(best){const c=missingChunk(...best);if(c){chunks.set(c[0]+c[1]*99,makeChunk(...c));if(chunks.size>60)chunks.delete(chunks.keys().next().value)}else get(...best)}
+  else warmBuilding();
+}
 drawGround=function(){
   groundShake();
   const m=g.getTransform(),S=m.a;
   if(S!==gScale){gScale=S;gSize=Math.round(192*S)/S;gtiles.clear()}
   const x0=Math.floor((cam.x-W/Z/2)/gSize),x1=Math.floor((cam.x+W/Z/2)/gSize),y0=Math.floor((cam.y-H/Z/2)/gSize),y1=Math.floor((cam.y+H/Z/2)/gSize);
-  const get=(x,y)=>{const k=x+','+y;let c=gtiles.get(k);if(c){gtiles.delete(k);gtiles.set(k,c);return c}c=bakeGround(x,y);gtiles.set(k,c);return c};
+  const get=(x,y)=>{const k=x+','+y;let c=gtiles.get(k);if(c){gtiles.delete(k);gtiles.set(k,c);return c}c=bakeGround(x,y);gtiles.set(k,c);gUsedFresh=true;return c};
   const px=Math.round(gSize*S),e=Math.round(m.e),f=Math.round(m.f);
   g.save();g.setTransform(1,0,0,1,0,0);
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)g.drawImage(get(x,y),e+x*px,f+y*px);
   g.restore();
-  /* paint one tile just off screen ahead of time so riding does not hitch */
-  ring:for(let y=y0-1;y<=y1+1;y++)for(let x=x0-1;x<=x1+1;x++)if(!gtiles.has(x+','+y)){get(x,y);break ring}
-  const keep=(x1-x0+3)*(y1-y0+3)+6;while(gtiles.size>keep)gtiles.delete(gtiles.keys().next().value);
+  /* get ready for where you are heading, one small job per frame */
+  aheadJob=()=>prepare(x0,y0,x1,y1,get);
+  const keep=(x1-x0+5)*(y1-y0+5);while(gtiles.size>keep)gtiles.delete(gtiles.keys().next().value);
   waterShimmer();
   groundDetails();
 };
 
 /* ===== graphics quality ===== */
-const SHARP=[1.5,1.15,.85];let level=0;
-ctl.gfx=ctl.gfx||'auto';
-function targetDpr(){return Math.min(devicePixelRatio||1,ctl.gfx==='sharp'?2:ctl.gfx==='fast'?.85:SHARP[level])}
+/* always drawn at the screen's full sharpness */
+ctl.gfx='sharp';
+function targetDpr(){return Math.min(devicePixelRatio||1,2)}
 resize=function(){
   const d=targetDpr();window.DPR=d;W=innerWidth;H=innerHeight;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.style.width=W+'px';cv.style.height=H+'px';
   Z=W<620?.8:W>1500?1.3:1;g.setTransform(d,0,0,d,0,0);
@@ -310,21 +334,10 @@ resize=function(){
 function requality(){applyZoom();chunks.clear();houses.clear();gtiles.clear();gScale=0}
 requality();
 addEventListener('resize',()=>{applyZoom();gtiles.clear()});
-let lastF=0,avg=16,slow=0;
 const _renderQ=render;render=function(){
   _renderQ();
-  const t=performance.now(),dt=t-lastF;lastF=t;
-  if(paused||dt>250||ctl.gfx!=='auto'){slow=0;return}
-  avg+=(dt-avg)*.05;slow=avg>24?slow+dt:0;
-  if(slow>2500&&level<SHARP.length-1){level++;slow=0;avg=16;if(targetDpr()<window.DPR)requality()}
-};
-const GFX={auto:'Auto',sharp:'Sharp',fast:'Fast'};
-function cycleGfx(){ctl.gfx=ctl.gfx==='auto'?'fast':ctl.gfx==='fast'?'sharp':'auto';level=0;applyControls();requality()}
-const _pauseQ=pause;pause=function(){
-  _pauseQ();const c=$('card'),b=document.createElement('button');b.textContent=`Graphics: ${GFX[ctl.gfx]}`;b.onclick=()=>{cycleGfx();pause()};c.insertBefore(b,c.querySelectorAll('button')[1]);
-};
-const _titleQ=title;title=function(){
-  _titleQ();const row=$('card').querySelector('.row'),b=document.createElement('button');b.textContent=`Graphics: ${GFX[ctl.gfx]}`;b.onclick=()=>{cycleGfx();title()};row.appendChild(b);
+  if(gUsedFresh)gUsedFresh=false;else if(aheadJob)aheadJob();
+  aheadJob=null;
 };
 /* the HUD only needs ten updates a second, which pays for the busier towns */
 let hudAt=0;
