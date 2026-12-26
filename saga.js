@@ -57,9 +57,10 @@ function portrait(cv2,who,t=0,talking=false){
 
 /* ----- cutscenes ----- */
 document.head.insertAdjacentHTML('beforeend',`<style>
-#cine{position:fixed;inset:0;z-index:60;display:none;font-family:'Zilla Slab',serif;color:#f4e4c0;cursor:pointer;user-select:none}
-#cine.on{display:block}
-body.cine>*:not(#c):not(#cine){visibility:hidden!important}
+#cine{position:fixed;inset:0;z-index:60;opacity:0;visibility:hidden;transition:opacity .28s,visibility .28s;font-family:'Zilla Slab',serif;color:#f4e4c0;cursor:pointer;user-select:none}
+#cine.on{opacity:1;visibility:visible}
+body>*:not(#c):not(#cine):not(#fade):not(script){transition:opacity .28s,translate .35s}
+body.cine>*:not(#c):not(#cine):not(#fade){opacity:0!important;pointer-events:none!important}
 #cine::before{content:'';position:absolute;inset:0;background:linear-gradient(#0c070566,#0000 16%,#0000 55%,#0c0705aa)}
 #cineSkip{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));z-index:2;background:#e9d8b0;border:2px solid #2b1b12;border-radius:3px;color:#2b1b12;font:700 13px 'Zilla Slab',serif;padding:6px 14px;cursor:pointer;box-shadow:0 3px 10px #0008}
 #cineBox{position:absolute;left:0;top:0;width:min(430px,calc(100% - 20px))}
@@ -73,10 +74,10 @@ body.cine>*:not(#c):not(#cine){visibility:hidden!important}
 #cineText span{visibility:hidden}
 #cineHint{position:absolute;right:20px;bottom:6px;font:700 11px 'Zilla Slab',serif;letter-spacing:2px;text-transform:uppercase;color:#8a2a18;animation:cineNudge 1.1s ease-in-out infinite}
 /* conversations are bubbles; story lines are film subtitles with no box */
-#cine.plain #cineFace,#cine.plain #cineName,#cine.nar #cineFace,#cine.nar #cineName,#cine.nar #cineTail,#cine.nar .vb{display:none}
+#cine.plain #cineFace,#cine.plain #cineName,#cine.nar #cineFace,#cine.nar #cineName,#cine.nar #cineTail{display:none}
 #cine.plain #cineTalk{padding:20px 24px 24px;min-height:0}
-#cine .vb{display:none;position:absolute;left:0;right:0;height:8vh;background:#000}
-#cine.nar .vb{display:block}
+#cine .vb{position:absolute;left:0;right:0;height:0;background:#000;transition:height .35s ease}
+#cine.nar .vb{height:8vh}
 #cine.nar::before{background:linear-gradient(#0000 55%,#000000e6)}
 #cine.nar #cineSkip{top:calc(8vh + 12px)}
 #cine.nar #cineBox{width:min(820px,calc(100% - 28px))}
@@ -101,7 +102,7 @@ body.cine>*:not(#c):not(#cine){visibility:hidden!important}
 </style>`);
 document.body.insertAdjacentHTML('beforeend',`<div id="cine"><button id="cineSkip">Skip (Esc)</button><div class="vb" style="top:0"></div><div class="vb" style="bottom:0"></div><div id="cineBox"><div id="cineTalk"><canvas id="cineFace" width="140" height="160"></canvas><div id="cineTail"></div><div id="cineName"></div><div id="cineText"></div><div id="cineChoice"></div><div id="cineHint">Space ▾</div></div></div><div id="cineCard"></div></div>`);
 
-let cs=null,shotTick=0;
+let cs=null,bubAt=null,bubT=0;
 /* who is actually standing in the world right now, so a bubble never hangs over the wrong head */
 function bodyOf(who){
   if(who==='mae')return mae;
@@ -125,29 +126,31 @@ function placeBubble(){
     }
   }
   $('cine').classList.toggle('dock',dock);$('cine').classList.toggle('below',below);
-  box.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`;
+  /* glide when the bubble has to move a long way, such as onto a speaker coming into view */
+  const t=performance.now(),k=1-Math.exp(-Math.min((t-bubT)/1000,.05)*16);bubT=t;
+  if(!bubAt)bubAt={x,y};else{bubAt.x+=(x-bubAt.x)*k;bubAt.y+=(y-bubAt.y)*k}
+  box.style.transform=`translate(${Math.round(bubAt.x)}px,${Math.round(bubAt.y)}px)`;
 }
-function panStep(){
-  if(!cs)return;
-  const t=cs.focus||P;
-  camFocus.x+=(t.x-camFocus.x)*.07;camFocus.y+=(t.y-camFocus.y)*.07;
+function lookAt(o){cs.focus=o;camFocus=o||P}
+/* portrait and bubble are updated straight after the frame is drawn, so they never trail the camera */
+const _renderS=render;render=function(){
+  _renderS();if(!cs)return;
   const st=cs.steps[cs.i];
-  if(st?.say&&st.say[0]!=='nar')portrait($('cineFace'),st.say[0],performance.now(),!!cs.timer);
+  const t=performance.now();if(st?.say&&st.say[0]!=='nar'&&t-(cs.drawn||0)>32){cs.drawn=t;portrait($('cineFace'),st.say[0],t,!!cs.timer)}
   placeBubble();
-  shotTick=requestAnimationFrame(panStep);
-}
-function lookAt(o){cs.focus=o;if(o&&Math.hypot(o.x-camFocus.x,o.y-camFocus.y)>26){camFocus.x=o.x+4;camFocus.y=o.y+4}}
+};
 function cine(steps,done){
   paused=true;keys.clear();$('modal').style.display='none';
-  camFocus=camFocus||{x:P.x,y:P.y};
-  cancelAnimationFrame(shotTick);
+  camFocus=camFocus||P;
   cs={steps,i:-1,done,focus:null,full:'',timer:0,choosing:false};
   document.body.classList.add('cine');$('cine').classList.add('on');
-  panStep();nextLine();
+  nextLine();
 }
 function nextLine(){
   const s=cs;clearInterval(s.timer);s.timer=0;
   if(++s.i>=s.steps.length)return endCine();
+  for(const el of[$('cineTalk'),$('cineCard')]){el.style.animation='none';void el.offsetWidth;el.style.animation=''}
+  bubAt=null;
   const st=s.steps[s.i],box=$('cine');s.at=performance.now();
   $('cineChoice').innerHTML='';s.choosing=false;box.classList.remove('card','nar','plain');
   if(st.card){box.classList.add('card');$('cineCard').innerHTML=`<small>${st.card[0]}</small><h1>${st.card[1]}</h1><i></i><p>${st.card[2]||''}</p>`;s.full='';beep(196,.9,.09);setTimeout(()=>beep(294,.9,.07),220);return}
@@ -168,8 +171,8 @@ function skipCine(){
   cs.i=i-1;nextLine();cs.reveal();
 }
 function endCine(chose){
-  const s=cs;if(!s)return;clearInterval(s.timer);cancelAnimationFrame(shotTick);cs=null;camFocus=null;
-  document.body.classList.remove('cine');$('cine').classList.remove('on','card','nar','plain');
+  const s=cs;if(!s)return;clearInterval(s.timer);cs=null;camFocus=null;
+  document.body.classList.remove('cine');$('cine').classList.remove('on');
   close();if(!chose&&s.done)s.done();
 }
 $('cine').addEventListener('click',e=>{if(e.target.id==='cineSkip')return skipCine();if(!e.target.closest('button'))advance()});
@@ -352,7 +355,7 @@ const _menuS=menu;menu=function(h,btns){
   m.classList.toggle('hero',!!(bub&&id));if(!bub||!id)return;
   const face=document.createElement('canvas');face.id='giverFace';face.width=140;face.height=160;
   const t0=performance.now(),talkFor=bub.textContent.length*14;
-  const draw=()=>{if(!face.isConnected||m.style.display==='none')return;const t=performance.now();portrait(face,id,t,t-t0<talkFor);giverTick=requestAnimationFrame(draw)};
+  let last=0;const draw=()=>{if(!face.isConnected||m.style.display==='none')return;const t=performance.now();if(t-last>32){last=t;portrait(face,id,t,t-t0<talkFor)}giverTick=requestAnimationFrame(draw)};
   bub.appendChild(face);portrait(face,id);place();draw();
 };
 

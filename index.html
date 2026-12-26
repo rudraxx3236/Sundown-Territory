@@ -11,6 +11,12 @@
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#1a100a;font-family:'Zilla Slab',Georgia,serif;color:var(--paper);user-select:none;-webkit-user-select:none}
 canvas{display:block;touch-action:none;cursor:crosshair}
+#fade{position:fixed;inset:0;background:#0c0705;opacity:0;pointer-events:none;z-index:1}
+/* menus rise into place instead of popping */
+#modal:not(.title){animation:veilIn .2s ease-out}
+#modal:not(.title):not(.talk) #card{animation:cardIn .22s cubic-bezier(.2,.8,.3,1)}
+@keyframes veilIn{from{opacity:0}}
+@keyframes cardIn{from{opacity:0;translate:0 14px;scale:.97}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -29,7 +35,8 @@ canvas{display:block;touch-action:none;cursor:crosshair}
 #ammo{position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));font-size:22px;text-align:right;text-shadow:0 1px 3px #000}
 #prompt,#toast{position:absolute;left:50%;transform:translateX(-50%);text-align:center;text-shadow:0 1px 4px #000;width:max-content;max-width:90vw}
 #prompt{bottom:22%;font-size:17px;font-weight:700}
-#toast{top:17%;font-family:'Rye',serif;font-size:21px;color:#ffe6a8;opacity:0;transition:opacity .4s}
+#toast{top:17%;font-family:'Rye',serif;font-size:21px;color:#ffe6a8;opacity:0;transition:opacity .35s,translate .35s;translate:0 -8px}
+#toast.on{translate:0 0}
 @media(max-width:620px){#map{width:96px;height:96px}#goal{top:calc(112px + env(safe-area-inset-top));font-size:12px;width:150px}#stats{width:130px;font-size:12px}#toast{font-size:16px;top:30%}}
 </style>
 <div id="hud">
@@ -78,7 +85,7 @@ canvas{display:block;touch-action:none;cursor:crosshair}
 #card button:hover,#card button:focus-visible{background:var(--blood)}
 #card button:disabled{opacity:.4;cursor:default;background:var(--ink)}
 </style>
-<div id="modal"><div id="card" role="dialog" aria-modal="true"></div></div>
+<div id="fade"></div><div id="modal"><div id="card" role="dialog" aria-modal="true"></div></div>
 
 <script>
 'use strict';
@@ -149,7 +156,7 @@ const BOUNTIES=[
 const P={x:36,y:36,hp:100,st:100,fo:100,money:25,ammo:36,clip:6,tonic:1,pelts:0,honor:0,wanted:0,done:0,job:null,dmg:34,maxHp:100,face:0,cool:0,reload:0,riding:false,walk:0,hurt:0};
 const horse={x:38,y:37.4,face:1,walk:0,coming:false};
 let foes=[],folk=[],deer=[],shots=[],drops=[],fx=[],marks=[];
-let camFocus=null,time=17.3,steady=false,paused=true,now=0,lawT=0,deerT=0;
+let shadeKey='',shadeFill=null,camFocus=null,time=17.3,steady=false,paused=true,now=0,lawT=0,deerT=0;
 const SAVE='sundown-save-v1';
 const KEYS=['x','y','hp','money','ammo','clip','tonic','pelts','honor','wanted','done','dmg','maxHp'];
 const snapshot=()=>({p:Object.fromEntries(KEYS.map(k=>[k,P[k]])),job:P.job?P.job.i:null,time});
@@ -178,7 +185,7 @@ function beep(f,dur,vol=.08,type='triangle'){if(!ac)return;const o=ac.createOsci
 
 /* ---------- messages & menus ---------- */
 let toastT;
-function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').style.opacity=0,2600)}
+function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').style.opacity=0;$('toast').classList.remove('on')},2600)}
 function menu(html,btns){
   paused=true;const c=$('card');c.innerHTML=html;
   for(const[label,fn,off]of btns){const b=document.createElement('button');b.textContent=label;b.disabled=!!off;b.onclick=fn;c.appendChild(b)}
@@ -238,6 +245,16 @@ addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',()=>keys.clear());
 const iso=(x,y)=>({x:(x-y)*TW/2,y:(x+y)*TH/2});
 function unproject(sx,sy){const ix=(sx-W/2)/Z+cam.x,iy=(sy-H/2)/Z+cam.y;return{x:iy/TH+ix/TW,y:iy/TH-ix/TW}}
+/* clicking anywhere on an animal's body aims at that animal, however tall or low it is: [half width, height] */
+const HIDE={gator:[44,24],wolf:[28,34],deer:[26,44],bear:[34,60],bison:[38,58]};
+function animalAt(sx,sy){
+  let best=null,near=1e9;
+  for(const a of[...beasts,...deer]){
+    const p=iso(a.x,a.y),[w,h]=HIDE[a.kind||'deer']||HIDE.bison,dx=sx-((p.x-cam.x)*Z+W/2),dy=sy-((p.y-cam.y)*Z+H/2);
+    if(Math.abs(dx)<w*Z&&dy<10*Z&&dy>-h*Z){const d=Math.hypot(dx,dy+h*Z/2);if(d<near){near=d;best=a}}
+  }
+  return best;
+}
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;if(stick&&e.pointerId===stick.id){const dx=e.clientX-stick.x,dy=e.clientY-stick.y,m=Math.hypot(dx,dy),k=Math.min(m,45)/(m||1);stick.dx=dx*k/45;stick.dy=dy*k/45;$('knob').style.transform=`translate(${dx*k}px,${dy*k}px)`}});
 cv.addEventListener('pointerdown',e=>{
@@ -247,7 +264,7 @@ cv.addEventListener('pointerdown',e=>{
     if((window.lefty?e.clientX>W*.55:e.clientX<W*.45)&&!stick){stick={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};const s=$('stick').style;s.display='block';s.left=e.clientX-55+'px';s.top=e.clientY-55+'px';return}
   }
   if(e.button===2)return toggleSteady();
-  const t=unproject(e.clientX,e.clientY+24*Z);
+  const t=animalAt(e.clientX,e.clientY)||unproject(e.clientX,e.clientY+24*Z);
   if(steady){const f=targets().filter(f=>Math.hypot(f.x-t.x,f.y-t.y)<1.4).sort((a,b)=>dist(a,t)-dist(b,t))[0];if(f&&marks.length<P.clip){marks.push(f);beep(1200,.07)}}
   else shoot(t);
 });
@@ -334,13 +351,18 @@ function update(dt){
   let iy=(keys.has('KeyS')||keys.has('ArrowDown'))-(keys.has('KeyW')||keys.has('ArrowUp'));
   let push=1;if(stick){ix=stick.dx;iy=stick.dy;push=Math.min(1,Math.hypot(ix,iy))}
   const run=(keys.has('ShiftLeft')||keys.has('ShiftRight')||(stick&&push>.95))&&P.st>1;
+  /* a short ramp up and down, so starting, stopping and turning are not instant */
+  let wantX=0,wantY=0;
   if(Math.hypot(ix,iy)>.15){
     const wx=ix/TW+iy/TH,wy=iy/TH-ix/TW,m=Math.hypot(wx,wy);
-    let sp=(P.riding?(run?HORSE.run:6):(run?4.6:3))*(tile[(P.y|0)*N+(P.x|0)]===4?.5:1)*(steady?.3:1);
-    move(P,wx/m*sp*dt,wy/m*sp*dt,P.riding?.35:.25);
-    P.face=Math.atan2(wy,wx);P.walk+=sp*dt*(P.riding?2:4);
+    const sp=(P.riding?(run?HORSE.run:6):(run?4.6:3))*(tile[(P.y|0)*N+(P.x|0)]===4?.5:1)*(steady?.3:1);
+    wantX=wx/m*sp;wantY=wy/m*sp;P.face=Math.atan2(wy,wx);
     P.st=run?Math.max(0,P.st-(P.riding?9:18)*dt):Math.min(100,P.st+8*dt);
   }else P.st=Math.min(100,P.st+20*dt);
+  const ease=1-Math.exp(-dt*(P.riding?9:16));
+  P.vx=(P.vx||0)+(wantX-(P.vx||0))*ease;P.vy=(P.vy||0)+(wantY-(P.vy||0))*ease;
+  const pace=Math.hypot(P.vx,P.vy);
+  if(pace>.25){move(P,P.vx*dt,P.vy*dt,P.riding?.35:.25);P.walk+=pace*dt*(P.riding?2:4)}else P.vx=P.vy=0;
   if(P.riding){horse.x=P.x;horse.y=P.y;horse.face=P.face;horse.walk=P.walk}
   else if(horse.coming){
     if(dist(horse,P)>16){const a=Math.atan2(horse.y-P.y,horse.x-P.x);horse.x=clamp(P.x+Math.cos(a)*12,1,N-1);horse.y=clamp(P.y+Math.sin(a)*12,1,N-1)}
@@ -502,14 +524,23 @@ function drawEntity(e){
     if(e.alert&&!e.flee&&e.cool<.35){g.fillStyle='#ffdf3a';g.font='bold 18px serif';g.textAlign='center';g.fillText('!',p.x+18,p.y-42)}
   }
 }
+/* the camera glides after whatever it is watching; a long jump cuts, behind a quick fade */
+let camX=null,camY=0,camT=0;
+function follow(){
+  const at=camFocus||P,pi=iso(at.x,at.y),tx=pi.x,ty=pi.y-20,t=performance.now(),dt=Math.min((t-camT)/1000,.05);camT=t;
+  if(camX===null||Math.hypot(tx-camX,ty-camY)>700){if(camX!==null)fadeCut();camX=tx;camY=ty}
+  else{const k=1-Math.exp(-dt*(camFocus?3.6:11));camX+=(tx-camX)*k;camY+=(ty-camY)*k}
+  const px=(window.DPR||1)*Z;/* whole screen pixels, so the ground and the things on it move together */cam.x=Math.round(camX*px)/px;cam.y=Math.round(camY*px)/px;
+}
+function fadeCut(){const f=$('fade');if(f?.animate)f.animate([{opacity:1},{opacity:1,offset:.2},{opacity:0}],{duration:520,easing:'ease-out'})}
 function render(){
-  const at=camFocus||P,pi=iso(at.x,at.y);const px=(window.DPR||1)*Z;/* whole screen pixels, so the ground and the things on it move together */cam.x=Math.round(pi.x*px)/px;cam.y=Math.round((pi.y-20)*px)/px;
+  follow();
   rect(0,0,W,H,'#1a100a');
   g.save();g.translate(W/2,H/2);g.scale(Z,Z);g.translate(-cam.x,-cam.y);
   drawGround();
   for(const p of fx)if(p.k==='body'){const q=iso(p.x,p.y);ell(q.x,q.y,19,7,'#5e140c99');ell(q.x-2,q.y-4,14,6,p.c);ell(q.x+13,q.y-5,5,4,'#d9a577')}
   for(const d of drops){const p=iso(d.x,d.y),b=Math.sin(now*4+d.x)*3;ell(p.x,p.y,7,3,'#0004');rect(p.x-6,p.y-13+b,12,8,d.k==='cash'?'#7fae5a':d.k==='ammo'?'#d8a83a':'#8a5a34')}
-  for(const b of buildings)if(b.use){const p=iso(b.door.x,b.door.y);g.strokeStyle='#ffd87a88';g.lineWidth=2;g.beginPath();g.ellipse(p.x,p.y,18+Math.sin(now*3)*2,9,0,0,7);g.stroke()}
+  {g.strokeStyle='#ffd87a88';g.lineWidth=2;g.beginPath();const r=18+Math.sin(now*3)*2;for(const b of buildings)if(b.use){const p=iso(b.door.x,b.door.y);if(Math.abs(p.x-cam.x)>W/2/Z+40||Math.abs(p.y-cam.y)>H/2/Z+40)continue;g.moveTo(p.x+r,p.y);g.ellipse(p.x,p.y,r,9,0,0,7)}g.stroke()}
   const items=[];
   const vis=o=>{const p=iso(o.x,o.y);return Math.abs(p.x-cam.x)<W/2/Z+200&&Math.abs(p.y-cam.y)<H/2/Z+200};
   for(const b of buildings)if(Math.abs((b.x-b.y)*32-cam.x)<W/2/Z+420&&Math.abs((b.x+b.y)*16-cam.y)<H/2/Z+420)items.push({k:b.x+b.y+(b.w+b.h)/2,f:()=>drawBuilding(b)});
@@ -525,7 +556,7 @@ function render(){
   // night
   const night=clamp(Math.max((time-17.5)/3,(7-time)/2),0,1);
   if(time>16&&time<20){rect(0,0,W,H,`rgba(255,110,30,${.16*(1-Math.abs(time-18)/2)})`)}
-  if(night){const r=g.createRadialGradient(W/2,H/2,60*Z,W/2,H/2,420*Z);r.addColorStop(0,`rgba(12,18,48,${night*.2})`);r.addColorStop(1,`rgba(12,18,48,${night*.68})`);rect(0,0,W,H,r)}
+  if(night){const key=Math.round(night*200)+'|'+W+'|'+H+'|'+Z;if(key!==shadeKey){shadeKey=key;shadeFill=g.createRadialGradient(W/2,H/2,60*Z,W/2,H/2,420*Z);shadeFill.addColorStop(0,`rgba(12,18,48,${night*.2})`);shadeFill.addColorStop(1,`rgba(12,18,48,${night*.68})`)}rect(0,0,W,H,shadeFill)}
   if(steady){rect(0,0,W,H,'rgba(150,80,20,.3)');g.strokeStyle='#d8321c';g.lineWidth=3;
     for(const m of marks){const p=iso(m.x,m.y),x=(p.x-cam.x)*Z+W/2,y=(p.y-24-cam.y)*Z+H/2;g.beginPath();g.moveTo(x-9,y-9);g.lineTo(x+9,y+9);g.moveTo(x+9,y-9);g.lineTo(x-9,y+9);g.stroke()}}
   if(P.hurt>0||P.hp<30)rect(0,0,W,H,`rgba(150,10,0,${P.hurt>0?.28:.14})`);
@@ -538,18 +569,7 @@ function hud(){
   const hh=time|0;
   $('goal').textContent=`${P.job?'Hunt '+P.job.b.name:'Bounty at the sheriff'} · ${Math.round(dist(P,t)*3)} m · ${hh%12||12} ${hh<12?'AM':'PM'}`;
   const a=interaction();$('prompt').textContent=steady?`Marked ${marks.length}. ${document.body.classList.contains('touch')?'Tap foes, then Steady':'Click foes, then Space'} to fire`:a?(document.body.classList.contains('touch')?'Use: ':'[E] ')+a.text:'';
-  // minimap, rotated to match the screen
-  const S=2.2;mg.setTransform(1,0,0,1,0,0);mg.clearRect(0,0,140,140);mg.save();mg.beginPath();mg.arc(70,70,70,0,7);mg.clip();
-  mg.fillStyle='#8b6239';mg.fillRect(0,0,140,140);
-  const m=(x,y)=>{const dx=x-P.x,dy=y-P.y;return[70+(dx-dy)*S*.75,70+(dx+dy)*S*.75]};
-  const dot=(x,y,c,r=3)=>{let[u,v]=m(x,y);const d=Math.hypot(u-70,v-70);if(d>63){u=70+(u-70)*63/d;v=70+(v-70)*63/d}mg.fillStyle=c;mg.beginPath();mg.arc(u,v,r,0,7);mg.fill()};
-  mg.strokeStyle='#4f7f8a';mg.lineWidth=5;mg.beginPath();for(let y=0;y<=N;y+=3)mg.lineTo(...m(riverX(y),y));mg.stroke();
-  mg.strokeStyle='#c59a68';mg.lineWidth=4;mg.beginPath();mg.moveTo(...m(0,36));mg.lineTo(...m(N,36));mg.stroke();
-  for(const b of buildings){mg.fillStyle='#3a2416';const[u,v]=m(b.x+b.w/2,b.y+b.h/2);mg.fillRect(u-3,v-3,6,6)}
-  for(const f of foes)if(dist(f,P)<20)dot(f.x,f.y,f.law?'#6fa0d8':'#d8432c',2.5);
-  for(const d of deer)if(dist(d,P)<18)dot(d.x,d.y,'#e9d8b0',2);
-  dot(t.x,t.y,'#ffd23a',5);dot(horse.x,horse.y,'#5c2e12',3);dot(P.x,P.y,'#fff',3.5);
-  mg.restore();
+  /* the round map is drawn by watchMap() in hud2.js */
 }
 let last=performance.now();
 function loop(t){
