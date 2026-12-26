@@ -77,67 +77,15 @@ function controls(back){
 #modal{z-index:2}
 body.front #hud,body.front #touch{visibility:hidden}
 body.front #modal{background:transparent}
-#modal.title #card{background:none!important;border:0;outline:0;box-shadow:none;color:#f8e8c0;width:min(560px,100%)!important;padding:8px;text-align:center}
-#logo{font-family:'Rye',serif;line-height:.95;margin-bottom:6px;filter:drop-shadow(0 6px 0 #2a0e08) drop-shadow(0 12px 22px #000a)}
-#logo span{display:block;background:linear-gradient(#fff3c4,#f0b040 55%,#c0561c);-webkit-background-clip:text;background-clip:text;color:transparent}
-#logo .a{font-size:clamp(46px,11vw,92px)}#logo .b{font-size:clamp(28px,6.6vw,54px);letter-spacing:.14em}
-#tag{font:700 14px 'Zilla Slab',serif;letter-spacing:.32em;text-transform:uppercase;margin:12px 0 18px;text-shadow:0 2px 6px #000}
-#tag::before,#tag::after{content:' ✦ ';color:#ffd23a}
-#modal.title #card button{width:min(300px,86%);margin:9px auto 0;background:linear-gradient(#4a2c18ee,#1e100aee);color:#f8e8c0;border:2px solid #d8aa5a!important;box-shadow:0 0 0 3px #1c100acc,0 6px 14px #0008;font:400 19px 'Rye',serif;padding:11px;transition:transform .12s}
-#modal.title #card button:hover,#modal.title #card button:focus-visible{background:linear-gradient(#b8401e,#7a2010);transform:scale(1.05)}
-#modal.title #card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
-#modal.title #card .row button{width:auto;font:700 14px 'Zilla Slab',serif;padding:8px 14px;margin:0}
 #binds{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;margin:8px 0}
 #card #binds button{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0;padding:6px 8px 6px 12px;font-size:14px;text-align:left}
 #binds kbd{font:700 13px 'Zilla Slab',serif;background:#f6e9c4;color:#2b1b12;border-radius:4px;padding:2px 9px;box-shadow:0 3px 0 #8a6a3a;white-space:nowrap}
 #binds .wait kbd{background:#ffd23a;animation:pulse .5s infinite alternate}
-@media(max-height:620px){#logo .a{font-size:44px}#logo .b{font-size:26px}#tag{margin:6px 0}#modal.title #card button{padding:7px;font-size:16px;margin-top:6px}}
 `;document.head.appendChild(s)}
 const scene=document.createElement('canvas');scene.id='scene';scene.setAttribute('aria-hidden','true');document.body.appendChild(scene);
 let sceneOn=false,sceneT=0;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let sceneLast=-99;
-function paintFront(ms){
-  if(!sceneOn)return;
-  if(!still&&ms-sceneLast<32)return requestAnimationFrame(paintFront);
-  sceneLast=ms;
-  const t=still?0:ms/1000,w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio||1,1);
-  if(scene.width!==Math.round(w*d)){scene.width=w*d;scene.height=h*d}
-  const c=scene.getContext('2d');c.setTransform(d,0,0,d,0,0);
-  const path=(f,...p)=>{c.fillStyle=f;c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fill()};
-  const disc=(x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
-  const hz=h*.68;
-  let gr=c.createLinearGradient(0,0,0,hz);for(const[s,col]of[[0,'#1b1030'],[.35,'#5a2050'],[.62,'#b83c34'],[.82,'#ee7a2a'],[1,'#ffc65a']])gr.addColorStop(s,col);
-  c.fillStyle=gr;c.fillRect(0,0,w,h);
-  for(let i=0;i<90;i++)disc(hash(i,1,71)*w,hash(i,2,71)*hz*.4,.5+hash(i,3,71),`rgba(255,240,220,${.3+.3*Math.sin(t*2+i)})`);
-  const sx=w*.7,sy=hz-h*.1,R0=Math.min(w,h)*.13;
-  gr=c.createRadialGradient(sx,sy,R0*.6,sx,sy,R0*4);gr.addColorStop(0,'#ffe69acc');gr.addColorStop(1,'#ffb04000');c.fillStyle=gr;c.fillRect(0,0,w,h);
-  disc(sx,sy,R0,'#ffe8a0');
-  for(let i=0;i<5;i++){const x=((hash(i,4,71)*w*1.4+t*(4+i))%(w+400))-200,y=h*(.12+i*.075);c.fillStyle=`rgba(${120+i*20},${40+i*8},70,.45)`;for(let k=0;k<6;k++){c.beginPath();c.ellipse(x+k*34,y+Math.sin(k*2+i)*5,46-Math.abs(k-2.5)*8,7,0,0,7);c.fill()}}
-  /* three mountain ranges */
-  [['#8a3450',h*.24,150,0,true],['#5c2240',h*.17,110,7,true],['#38162c',h*.1,80,19,false]].forEach(([col,tall,step,seed,snow],L)=>{
-    const pts=[0,h];const peaks=[];
-    for(let i=-1;i*step<w+step;i++){const x=i*step+hash(i+9,seed,73)*step*.5,y=hz-tall*(.45+hash(i+9,seed+1,73)*.75)+L*14;pts.push(x,y);peaks.push([x,y]);pts.push(x+step*.55,hz-tall*.18+L*14+hash(i+9,seed+2,73)*14)}
-    pts.push(w,h);path(col,...pts);
-    for(const[x,y]of peaks){path('#ffb06a2c',x,y,x+step*.3,y+tall*.42,x+step*.08,y+tall*.3,x+step*.1,y+tall*.55);if(snow&&y<hz-tall*.85)path('#f6d8c8',x,y,x+14,y+17,x+6,y+14,x+1,y+23,x-5,y+13,x-13,y+18)}
-  });
-  gr=c.createLinearGradient(0,hz,0,h);gr.addColorStop(0,'#6a2c1c');gr.addColorStop(1,'#160a06');c.fillStyle=gr;c.fillRect(0,hz+h*.02,w,h);
-  /* mesa with rider */
-  const mx=Math.min(w*.18,240),my=hz-h*.04;
-  path('#1e0c10',mx-190,h,mx-120,my+40,mx-96,my,mx+70,my-6,mx+92,my+30,mx+200,h);
-  c.save();c.translate(mx-10,my-4);const k=Math.max(.8,Math.min(1.5,h/600));c.scale(k,k);c.fillStyle=c.strokeStyle='#14070a';c.lineCap='round';
-  const leg=(a,b,x,y,wd=5)=>{c.lineWidth=wd;c.beginPath();c.moveTo(a,b);c.lineTo(x,y);c.stroke()};
-  leg(-20,-30,-24,0);leg(-12,-28,-10,0);leg(16,-28,14,0);leg(22,-32,30,-12);leg(30,-12,24,-3,4);
-  c.beginPath();c.ellipse(0,-34,28,13,-.05,0,7);c.fill();path('#14070a',14,-42,32,-66,42,-64,30,-34);path('#14070a',30,-68,42,-72,58,-52,50,-48,38,-58);path('#14070a',33,-68,36,-78,40,-69);
-  leg(-26,-38,-40+Math.sin(t*1.6)*4,-12,7);
-  path('#14070a',-10,-44,8,-46,6,-74,-8,-72);disc(-1,-81,8,'#14070a');c.fillRect(-16,-88,32,4);c.fillRect(-8,-97,15,10);leg(-4,-48,10,-22,6);leg(2,-66,20,-52,4);c.restore();
-  for(const[fx,s,o]of[[.86,1.3,0],[.95,.8,1],[.56,.45,2],[.4,.32,3]]){const x=w*fx,y=hz+h*.06+s*h*.1;c.strokeStyle='#170a0c';c.lineCap='round';
-    leg(x,y,x,y-110*s,18*s);leg(x,y-55*s,x-28*s,y-60*s,12*s);leg(x-28*s,y-60*s,x-28*s,y-90*s,12*s);leg(x,y-70*s,x+26*s,y-76*s,12*s);leg(x+26*s,y-76*s,x+26*s,y-(98+o*3)*s,12*s)}
-  for(let i=0;i<5;i++){const x=(w*.3+i*46+t*18)%(w+100),y=h*.2+Math.sin(t+i)*9+i*13,f=Math.sin(t*5+i)*5;c.strokeStyle='#2a0c18';c.lineWidth=2;c.beginPath();c.moveTo(x-9,y-f);c.lineTo(x,y);c.lineTo(x+9,y-f);c.stroke()}
-  for(let i=0;i<40;i++)disc((hash(i,5,79)*w+t*(12+i%5*7))%w,hz+hash(i,6,79)*(h-hz),1+i%3*.6,'#ffb06a33');
-  gr=c.createRadialGradient(w/2,h*.45,h*.2,w/2,h*.45,Math.max(w,h)*.75);gr.addColorStop(0,'#0000');gr.addColorStop(1,'#000b');c.fillStyle=gr;c.fillRect(0,0,w,h);
-  if(!still)requestAnimationFrame(paintFront);
-}
 addEventListener('resize',()=>{if(sceneOn&&still)paintFront(0)});
 function showScene(on){
   if(on===sceneOn)return;sceneOn=on;sceneLast=-99;scene.style.display=on?'block':'none';document.body.classList.toggle('front',on);if(on)requestAnimationFrame(paintFront);
@@ -147,19 +95,11 @@ const _closeF=close;close=function(){listening=null;showScene(false);$('modal').
 const _titleF=title;title=function(){
   if(!picked)try{const d=JSON.parse(localStorage.getItem(SAVE));if(d&&d.p){P.diff=d.p.diff??P.diff;P.mute=d.p.mute??P.mute}}catch(e){}
   _titleF();showScene(true);$('modal').classList.add('title');
-  const c=$('card'),mine=[...c.querySelectorAll('button')];c.innerHTML='<h1 id="logo"><span class="a">SUNDOWN</span><span class="b">TERRITORY</span></h1><p id="tag">Ride. Draw. Survive.</p>';
-  for(const b of mine)c.appendChild(b);
-  const btn=(l,fn,to=c)=>{const b=document.createElement('button');b.textContent=l;b.onclick=fn;to.appendChild(b)};
-  btn('Controls',()=>controls(title));
-  const row=document.createElement('div');row.className='row';c.appendChild(row);
-  btn('How to play',()=>menu('<h2>How to play</h2><p>Follow the yellow arrow to Mae Holloway to start the story. A ★ marks someone with work. Open the satchel to find the gang camp, traders and strangers.</p>'+help,[['Back',title]]),row);
-  btn(`Difficulty: ${DIFF[P.diff].n}`,()=>{P.diff=(P.diff+1)%3;title()},row);
-  btn(`Sound: ${P.mute?'off':'on'}`,()=>{P.mute=P.mute?0:1;title()},row);
-  mine[0].focus({preventScroll:true});c.scrollTop=0;
+  homeCard([...$('card').querySelectorAll('button')]);
 };
 /* difficulty and sound picked on the title screen survive Start and Continue */
 let pick=null,picked=false;
-$('card').addEventListener('click',e=>{if(/^(Continue|Start)/.test(e.target.textContent)&&$('modal').classList.contains('title'))pick={diff:P.diff,mute:P.mute,touched:picked}},true);
+$('card').addEventListener('click',e=>{if(/^(Resume|Continue|Start)/.test(e.target.textContent)&&$('modal').classList.contains('title'))pick={diff:P.diff,mute:P.mute,touched:picked}},true);
 $('card').addEventListener('click',e=>{if(/^(Difficulty|Sound)/.test(e.target.textContent))picked=true},true);
 $('card').addEventListener('click',()=>{if(pick){if(pick.touched){P.diff=pick.diff;P.mute=pick.mute}pick=null;picked=false}});
 
@@ -309,7 +249,7 @@ function prepare(x0,y0,x1,y1,get){
 drawGround=function(){
   groundShake();
   const m=g.getTransform(),S=m.a;
-  if(S!==gScale){gScale=S;gSize=Math.round(192*S)/S;gtiles.clear()}
+  if(S!==gScale){gScale=S;gSize=Math.round(192*S)/S;dropTiles()}
   const x0=Math.floor((cam.x-W/Z/2)/gSize),x1=Math.floor((cam.x+W/Z/2)/gSize),y0=Math.floor((cam.y-H/Z/2)/gSize),y1=Math.floor((cam.y+H/Z/2)/gSize);
   const get=(x,y)=>{const k=x+','+y;let c=gtiles.get(k);if(c){gtiles.delete(k);gtiles.set(k,c);return c}c=bakeGround(x,y);gtiles.set(k,c);gUsedFresh=true;return c};
   const px=Math.round(gSize*S),e=Math.round(m.e),f=Math.round(m.f);
@@ -318,7 +258,7 @@ drawGround=function(){
   g.restore();
   /* get ready for where you are heading, one small job per frame */
   aheadJob=()=>prepare(x0,y0,x1,y1,get);
-  const keep=(x1-x0+5)*(y1-y0+5);while(gtiles.size>keep)gtiles.delete(gtiles.keys().next().value);
+  const keep=(x1-x0+5)*(y1-y0+5);while(gtiles.size>keep){const old=gtiles.keys().next().value;release(gtiles.get(old));gtiles.delete(old)}
   waterShimmer();
   groundDetails();
 };
@@ -331,9 +271,10 @@ resize=function(){
   const d=targetDpr();window.DPR=d;W=innerWidth;H=innerHeight;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.style.width=W+'px';cv.style.height=H+'px';
   Z=W<620?.8:W>1500?1.3:1;g.setTransform(d,0,0,d,0,0);
 };
-function requality(){applyZoom();chunks.clear();houses.clear();gtiles.clear();gScale=0}
+function requality(){applyZoom();chunks.clear();houses.clear();dropTiles();gScale=0}
+function dropTiles(){if(typeof release==='function')gtiles.forEach(release);gtiles.clear()}
 requality();
-addEventListener('resize',()=>{applyZoom();gtiles.clear()});
+addEventListener('resize',()=>{applyZoom();dropTiles()});
 const _renderQ=render;render=function(){
   _renderQ();
   if(gUsedFresh)gUsedFresh=false;else if(aheadJob)aheadJob();

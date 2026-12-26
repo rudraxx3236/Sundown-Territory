@@ -63,6 +63,10 @@ The game always draws at the screen's full sharpness. Make sure hardware acceler
 | `anim.js`, `dir.js`, `horse.js` | Train and character animation |
 | `ui.js`, `hud2.js`, `front.js` | Title screen, controls and HUD |
 | `scenery.js` | Extra ground detail |
+| `home.js` | Main menu artwork and the registry book |
+| `vigor.js` | Townsfolk activities, footprints, night lights and dodge roll |
+| `wilds.js` | Ground litter, extra props and birds |
+| `polish.js` | Gunfight tactics, menu layouts, quest list and map labels |
 | `feel.js` | Hit feedback, map markers, ambient sound, auto-pause and the speed line |
 | `nav.js` | How people and animals get around obstacles |
 | `fast.js` | Cached drawing, lighting and shadows, and starts the game (load it last) |

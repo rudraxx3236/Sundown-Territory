@@ -180,6 +180,8 @@ herd('rabbit',44,20,5,8);herd('rabbit',132,30,7,9);herd('rabbit',60,126,6,8);her
 herd('duck',62,155,7,2.6);herd('duck',65,83,8,5);
 for(const t of TOWNS){herd('hen',t.x+2,t.y+2,5,4);herd('pig',t.x-4,t.y+11,2,2)}
 const wet=(x,y)=>tile[clamp(y|0,0,N-1)*N+clamp(x|0,0,N-1)]===4;
+/* a standing animal puts its head down to feed now and then */
+function grazing(a){return gait(a)<.1?Math.round(clamp(Math.sin(now*.35+(a._p||a.home.x)*2)*4,0,1)*2)/2:0}
 function drawSmall(a){
   const p=iso(a.x,a.y),x=p.x,y=p.y;
   if(a.kind==='rabbit'){const d=Math.cos(a.face)-Math.sin(a.face)>=0?1:-1,hop=Math.abs(Math.sin(a.walk*2))*6*gait(a);shadow(x,y,6,2.5);blob(x,y-6-hop,6,4.5,'#b09474');blob(x+d*5,y-10-hop,3.6,3.2,'#b09474');for(const k of[3,6]){limb(x+d*k,y-12-hop,x+d*(k-2),y-19-hop,'#b09474',1.8)}blob(x-d*6,y-7-hop,2.2,2.2,'#f4ead4',null);ell(x+d*6,y-10.5-hop,.9,.9,INK);
@@ -188,7 +190,7 @@ function drawSmall(a){
   else if(a.kind==='duck'){const d=Math.cos(a.face)-Math.sin(a.face)>=0?1:-1,b=Math.sin(now*3+a._p);g.strokeStyle='#d8f0f088';g.lineWidth=1;g.beginPath();g.ellipse(x,y,11+b,4,0,0,7);g.stroke();blob(x,y-4+b,7,4,a._p%3<1?'#f0ead8':'#7a5a38');blob(x+d*5,y-9+b,3.2,3,a._p%3<1?'#f0ead8':'#2f6a48');shape([x+d*7.5,y-10+b,x+d*12,y-8.5+b,x+d*7.5,y-7.5+b],'#e89a20');ell(x+d*6,y-10+b,.8,.8,INK);
     for(let i=0;i<3;i++)line(x-d*(i*1.8-1),y-6+b+i*.7,x-d*(4+i*1.4),y-4.6+b+i*.5,'#3a2a1c99',.9);shape([x-d*6,y-5+b,x-d*11,y-9+b,x-d*6,y-2+b],a._p%3<1?'#d8d0bc':'#5a3e24')}
   else if(a.kind==='hen'||a.kind==='pig')_hen(a);
-  else beast(a,a.kind,p,a.kind==='sheep'?'#ece6d8':a.kind==='cow'?['#e6ddcc','#8a5a38','#3a2c28'][a._p*3%3|0]:['#8a5a30','#3a2a22','#c8b090','#6a3a20'][a._p*2%4|0],a.face,a.kind==='sheep'?{headCol:'#3a302a'}:a.kind==='cow'?{headCol:'#5a3420'}:{mane:'#1e120a'});
+  else beast(a,a.kind,p,a.kind==='sheep'?'#ece6d8':a.kind==='cow'?['#e6ddcc','#8a5a38','#3a2c28'][a._p*3%3|0]:['#8a5a30','#3a2a22','#c8b090','#6a3a20'][a._p*2%4|0],a.face,Object.assign({graze:grazing(a)},a.kind==='sheep'?{headCol:'#3a302a'}:a.kind==='cow'?{headCol:'#5a3420'}:{mane:'#1e120a'}));
 }
 
 /* ----- update ----- */

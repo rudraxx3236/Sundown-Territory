@@ -120,7 +120,7 @@ const _paintOld=paintBuilding;paintBuilding=function(b){
   {const q=pt(x+w+.28,y+h-.45),k=seed%3;
     if(k===0){shape([q[0]-7,q[1]-18,q[0]+7,q[1]-18,q[0]+8,q[1]-9,q[0]+7,q[1],q[0]-7,q[1],q[0]-8,q[1]-9],'#8a5a30');for(const v of[5,13])line(q[0]-8,q[1]-v,q[0]+8,q[1]-v,'#2a1c14',1.6);ell(q[0],q[1]-18,7,2.6,'#3a5a68')}
     else if(k===1){for(const[dx,dy]of[[-5,0],[7,4],[0,-11]]){const X=q[0]+dx,Y=q[1]+dy;shape([X-7,Y-11,X+7,Y-11,X+7,Y,X-7,Y],'#b08048');line(X-7,Y-11,X+7,Y,'#5a3a1e',1.4)}}
-    else{g.strokeStyle=INK;g.lineWidth=3.5;g.beginPath();g.ellipse(q[0],q[1]-12,9,12,0,0,7);g.stroke();g.strokeStyle='#8a5a30';g.lineWidth=2;g.stroke();for(let i=0;i<4;i++){const a=i*.79;line(q[0]-Math.cos(a)*9,q[1]-12-Math.sin(a)*12,q[0]+Math.cos(a)*9,q[1]-12+Math.sin(a)*12,'#8a5a30',1.2)}}
+    else if(seed%9===2){g.strokeStyle=INK;g.lineWidth=3.5;g.beginPath();g.ellipse(q[0],q[1]-12,9,12,0,0,7);g.stroke();g.strokeStyle='#8a5a30';g.lineWidth=2;g.stroke();for(let i=0;i<4;i++){const a=i*.79;line(q[0]-Math.cos(a)*9,q[1]-12-Math.sin(a)*12,q[0]+Math.cos(a)*9,q[1]-12+Math.sin(a)*12,'#8a5a30',1.2)}}
     const p=S(.45,z>=55?21:ph-2);if(seed%2){shape([p[0]-4,p[1]-6,p[0]+4,p[1]-10,p[0]+4,p[1]+1,p[0]-4,p[1]+5],'#e6d2a0');line(p[0]-2,p[1]-4,p[0]+2,p[1]-6,'#7a1c10',1.4);line(p[0]-2,p[1]-1,p[0]+2,p[1]-3,'#3a2418',.8);line(p[0]-2,p[1]+1,p[0]+2,p[1]-1,'#3a2418',.8)}}
 };
 /* keep cached buildings crisp even when the game lowers its resolution */
