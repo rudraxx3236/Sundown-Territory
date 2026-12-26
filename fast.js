@@ -8,9 +8,9 @@ function posed(key,[l,t,w,h],paint,x,y){
   const k=Math.round(g.getTransform().a*4)/4||1;key+='|'+k;
   let c=POSES.get(key);
   if(c){POSES.delete(key);POSES.set(key,c)}else{
-    if(POSES.size>=900)POSES.delete(POSES.keys().next().value);
+    if(POSES.size>=900){const old=POSES.keys().next().value;release(POSES.get(old));POSES.delete(old)}
     c=document.createElement('canvas');c.width=Math.ceil(w*k);c.height=Math.ceil(h*k);
-    const main=g;g=c.getContext('2d');g.setTransform(k,0,0,k,l*k,t*k);
+    const main=g;g=c.getContext('2d',{willReadFrequently:true});g.setTransform(k,0,0,k,l*k,t*k);
     try{paint()}finally{g=main}
     POSES.set(key,c);
     measureOnce(key,c,Math.ceil(9*k));
@@ -33,7 +33,7 @@ function measureOnce(key,c,pad){
   }
   light(c,box);BOXES.set(c,box);
 }
-const TURN=Math.PI/8,aim=f=>((Math.round(f/TURN)%16)+16)%16,STEPS=10;
+const TURN=Math.PI/8,aim=f=>((Math.round(f/TURN)%16)+16)%16,STEPS=12;
 const stride=e=>gait(e)>.3?(Math.floor(e.walk/(Math.PI*2)*STEPS)%STEPS+STEPS)%STEPS:-1;
 /* a stand-in that holds exactly one pose */
 function model(face,s,extra){return Object.assign({face,_a:face,_at:now,walk:s<0?0:s/STEPS*Math.PI*2,_w:s<0?0:s/STEPS*Math.PI*2,_m:s<0?0:1,_t:now+1e6,hurt:0,x:0,y:0},extra)}
@@ -42,9 +42,9 @@ const _manFast=drawMan;drawMan=function(e,x,y,coat,hat,seated){
   if(e===P||seated||e.hurt>0||e.alert||(e.kick||0)>now||foes.includes(e))return _manFast(e,x,y,coat,hat,seated);
   gait(e);
   const f=aim(e.face),s=stride(e),look=Math.floor((e._p||0)*7)%6,her=e.name&&WOMEN.test(e.name)?1:0;
-  const key=`m|${coat}|${hat}|${look}|${(e._p||0)>3.5?1:0}|${(e._p||0)<4.5?1:0}|${her}|${e.law?1:0}|${e.kind||''}|${e.story?1:0}|${f}|${s}`;
+  const key=`m|${coat}|${hat}|${look}|${(e._p||0)>3.5?1:0}|${(e._p||0)<4.5?1:0}|${her}|${e.law?1:0}|${e.kind||''}|${e.story?1:0}|${s<0&&e.act||''}|${s<0&&e.act?e.ap:0}|${s<0||!e.run?0:1}|${f}|${s}`;
   /* breathing is just the picture rising a little */
-  posed(key,BOX_MAN,()=>{const still=now;now=0;try{_manFast(model(f*TURN,s,{_p:e._p||0,name:e.name,law:e.law,kind:e.kind,story:e.story}),0,0,coat,hat,false)}finally{now=still}},x,y+(s<0?Math.sin(now*2.2+(e._p||0))*.6:0));
+  posed(key,BOX_MAN,()=>{const still=now;now=0;try{_manFast(model(f*TURN,s,{_p:e._p||0,name:e.name,law:e.law,kind:e.kind,story:e.story,act:e.act,ap:e.ap,run:s<0?0:e.run}),0,0,coat,hat,false)}finally{now=still}},x,y+(s<0?Math.sin(now*2.2+(e._p||0))*.6:0));
 };
 
 const _beastFast=beast;beast=function(e,kind,p,col,face,o={}){
@@ -77,9 +77,11 @@ const BITS=new WeakMap();let useBits=typeof createImageBitmap==='function';
 function bitmap(c){
   if(!useBits)return c;
   let b=BITS.get(c);
-  if(b===undefined){BITS.set(c,null);createImageBitmap(c).then(v=>BITS.set(c,v),()=>{})}
+  if(b===undefined){BITS.set(c,null);createImageBitmap(c).then(v=>{if(BITS.get(c)===false)v.close();else BITS.set(c,v)},()=>{})}
   return b||c;
 }
+/* when a picture is thrown away, hand its memory back at once instead of waiting for the browser */
+function release(c){if(!c)return;const b=BITS.get(c);if(b)b.close();BITS.set(c,false)}
 main_.drawImage=function(c,x,y,w,h){
   if(!(c instanceof HTMLCanvasElement))return wholeImage.apply(this,arguments);
   if(arguments.length===3)return wholeImage.call(this,bitmap(c),x,y);

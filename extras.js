@@ -237,10 +237,10 @@ const _update=update;update=function(dt){
     }else{b.alert=false;if(b.t<=0){b.t=R(2,7);b.dx=Math.random()<.5?0:R(-1,1);b.dy=R(-1,1)}if(b.dx)step(b,b.x+b.dx,b.y+b.dy,.7,wdt)}
   }
   GOALS.forEach(([n,k,m,r],i)=>{if(!(P.claimed>>i&1)&&progress(k)>=m){P.claimed|=1<<i;P.money+=r;toast(`${n.split(':')[0]} complete: +$${r}`);beep(1040,.5)}});
-  if((weather.t-=dt)<=0){weather.t=R(30,70);const r=Math.random();weather.k=r<.6?'clear':r<.82?'rain':'dust'}
+  if((weather.t-=dt)<=0){weather.t=R(30,70);weather.k=Math.random()<.78?'clear':'rain'}
   weather.a+=((weather.k==='clear'?0:1)-weather.a)*dt*.6;
   flash-=dt;if(weather.k==='rain'){if(Math.random()<dt*.07){flash=.18;setTimeout(()=>noise(1.6,200,.7),600)}if(Math.random()<dt*14)noise(.25,3000,.025)}
-  for(const w of weeds){w.x+=wdt*(weather.k==='dust'?5:1.3);w.y-=wdt*.3;w.r+=wdt*5;if(w.x>P.x+18||Math.abs(w.y-P.y)>18){w.x=P.x-R(12,18);w.y=P.y+R(-12,12)}}
+  for(const w of weeds){w.x+=wdt*1.3;w.y-=wdt*.3;w.r+=wdt*5;if(w.x>P.x+18||Math.abs(w.y-P.y)>18){w.x=P.x-R(12,18);w.y=P.y+R(-12,12)}}
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t-=wdt;p.x+=p.vx*wdt;p.y+=p.vy*wdt;p.z+=p.vz*wdt;p.vz*=1-wdt;if(p.t<=0)parts.splice(i,1)}
   music(dt);
 };
@@ -313,7 +313,6 @@ const _render=render;render=function(){
   const a=weather.a;
   if(a>.02){
     if(weather.k==='rain'){rect(0,0,W,H,`rgba(30,45,70,${a*.25})`);g.strokeStyle=`rgba(190,210,240,${a*.5})`;g.lineWidth=1;g.beginPath();for(let i=0;i<150;i++){const x=(i*137.5+now*90)%(W+60),y=(i*89.3+now*(620+i%5*40))%H;g.moveTo(x,y);g.lineTo(x-5,y+15)}g.stroke()}
-    else if(weather.k==='dust'){rect(0,0,W,H,`rgba(190,130,70,${a*.3})`);for(let i=0;i<70;i++){const x=(i*191+now*(300+i%7*60))%(W+80)-40,y=(i*113+Math.sin(now+i)*20)%H;rect(x,y,14,2,`rgba(255,215,160,${a*.35})`)}}
   }
   if(flash>0)rect(0,0,W,H,`rgba(230,235,255,${flash*3})`);
   g.restore();

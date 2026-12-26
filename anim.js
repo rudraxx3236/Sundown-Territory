@@ -81,10 +81,21 @@ const _hit6=hit;hit=function(e,dmg){
   if(human&&alive&&e.hp<=0){const i=fx.findIndex(f=>f.k==='body'&&f.x===e.x&&f.y===e.y);if(i>=0){const body=fx.splice(i,1)[0];falls.push({x:e.x,y:e.y,t:0,c:body.c,hat:e.hat||'#2e2018',d:Math.random()<.5?-1:1})}}
 };
 function drawFall(f){
-  const p=iso(f.x,f.y),k=Math.min(1,f.t/.55),a=k*k*1.5*f.d;
-  g.globalAlpha=clamp((14-f.t)/2,0,1);ell(p.x+f.d*k*16,p.y,6+k*14,3+k*4,'#5e140c99');
-  g.save();g.translate(p.x,p.y-k*4);g.rotate(a);limb(-3,-15,-5,-1,'#33384a',5);limb(3,-15,6,-1,'#434a60',5);shape([-8,-13,8,-13,7,-33,-7,-33],f.c);limb(-6,-30,-13,-22+k*4,f.c,4);limb(6,-30,14,-26,f.c,4);blob(0,-39,6,6.5,'#dca878');g.restore();
-  const hx=p.x+f.d*(k*52),hy=p.y-44+k*44-Math.sin(k*3.14)*26;blob(hx,hy,12,4.5,f.hat);blob(hx,hy-4,7,5,f.hat);g.globalAlpha=1;
+  const p=iso(f.x,f.y),u=clamp(f.t/.75,0,1),d=f.d;
+  /* knees give way first, then over he goes, with one small bounce */
+  const buckle=clamp(u/.35,0,1),over=clamp((u-.25)/.55,0,1),bounce=u>.8?Math.sin((u-.8)/.2*3.14)*.1:0;
+  const a=(-.16*buckle*(1-over)+over*over*1.55-bounce)*d,drop=buckle*(1-over)*7,fling=Math.sin(clamp(u/.8,0,1)*3.14);
+  g.globalAlpha=clamp((14-f.t)/2,0,1);ell(p.x+d*over*16,p.y,6+over*15,3+over*4.5,'#5e140c99');
+  if(u>.75&&f.t<1.3){const q=(f.t-.56)/.74;for(let i=0;i<7;i++){const v=i/6;ell(p.x+d*(8+v*34)+(v-.5)*q*18,p.y-q*9*Math.sin(v*3.14),2+q*5,1.6+q*3,`rgba(205,170,120,${.5*(1-q)})`)}}
+  g.save();g.translate(p.x,p.y-over*4);g.rotate(a);
+  const kx=d*(buckle*(1-over)*6);
+  limb(-3,-15+drop,-4+kx,-8+drop*.5,'#33384a',5);limb(-4+kx,-8+drop*.5,-6,-1,'#33384a',4.4);limb(3,-15+drop,5+kx,-8+drop*.5,'#434a60',5);limb(5+kx,-8+drop*.5,6,-1,'#434a60',4.4);
+  shape([-8,-13+drop,8,-13+drop,7,-33+drop,-7,-33+drop],f.c);
+  limb(-6,-30+drop,-13-fling*3,-22+drop-fling*15+over*4,f.c,4);limb(6,-30+drop,14+fling*3,-26+drop-fling*11,f.c,4);
+  blob(-d*fling*2,-39+drop,6,6.5,'#dca878');g.restore();
+  /* the hat leaves on its own */
+  const h=clamp((f.t-.1)/.7,0,1),hx=p.x+d*h*56,hy=p.y-44+h*44-Math.sin(h*3.14)*30;
+  g.save();g.translate(hx,hy);g.rotate(h<1?h*d*7:0);blob(0,0,12,4.5,f.hat);blob(0,-4,7,5,f.hat);g.restore();g.globalAlpha=1;
 }
 
 /* ----- birds, butterflies, flags ----- */

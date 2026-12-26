@@ -206,7 +206,7 @@ drawBuilding=function(b){
   const ox=D.x-50,oy=A.y-z-100,w=B.x-D.x+100,h=C.y-oy+40;
   let c=houses.get(key);
   if(!c){c=document.createElement('canvas');c.width=w*S;c.height=h*S;const main=g;g=c.getContext('2d');g.setTransform(S,0,0,S,-ox*S,-oy*S);try{paintBuilding(b)}finally{g=main}
-    if(!document.fonts||document.fonts.status==='loaded'){houses.set(key,c);if(houses.size>72)houses.delete(houses.keys().next().value)}}
+    if(!document.fonts||document.fonts.status==='loaded'){houses.set(key,c);if(houses.size>72){const old=houses.keys().next().value,v=houses.get(old);if(typeof release==='function')release(v.c||v);houses.delete(old)}}}
   const hidden=P.x+P.y<b.x+b.y+b.w+b.h-1&&Math.abs(pl.x-(B.x+D.x)/2)<(B.x-D.x)/2&&pl.y<C.y&&pl.y>A.y-z-30;
   g.globalAlpha=hidden?.38:1;g.drawImage(c,ox,oy,w,h);
   if(b.sign!=='CHAPEL'){const M={x:(A.x+C.x)/2,y:(A.y+C.y)/2-z-24},hx=(B.x+M.x)/2,hy=(B.y-z+M.y)/2;
