@@ -110,9 +110,9 @@ const _up4=update;update=function(dt){
 };
 /* bears and gators use their own strength in place of the wolf and bison rules */
 const _up5=update;update=function(dt){
-  const own=beasts.filter(b=>b.own);beasts=beasts.filter(b=>!b.own);
-  _up5(dt);
-  beasts.push(...own);if(paused)return;
+  _up5(dt);if(paused)return;
+  /* they stay in beasts the whole time, so bullets and dynamite can find them */
+  const own=beasts.filter(b=>b.own);
   for(const b of own){
     if(!beasts.includes(b))continue;const k=WILD[b.kind],d=dist(b,P);b.hurt-=dt;b.bite-=dt;b.t-=dt;
     if(d<k.see)b.alert=true;

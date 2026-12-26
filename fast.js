@@ -34,6 +34,11 @@ function measureOnce(key,c,pad){
   light(c,box);BOXES.set(c,box);
 }
 const TURN=Math.PI/8,aim=f=>((Math.round(f/TURN)%16)+16)%16,STEPS=12;
+function turning(e,face){
+  const dt=now-(e._fn??-9);e._fn=now;
+  if(dt>.3||dt<0)e._fa=face;else e._fa+=Math.atan2(Math.sin(face-e._fa),Math.cos(face-e._fa))*Math.min(1,dt*14);
+  return e._fa;
+}
 const stride=e=>gait(e)>.3?(Math.floor(e.walk/(Math.PI*2)*STEPS)%STEPS+STEPS)%STEPS:-1;
 /* a stand-in that holds exactly one pose */
 function model(face,s,extra){return Object.assign({face,_a:face,_at:now,walk:s<0?0:s/STEPS*Math.PI*2,_w:s<0?0:s/STEPS*Math.PI*2,_m:s<0?0:1,_t:now+1e6,hurt:0,x:0,y:0},extra)}
@@ -41,7 +46,7 @@ function model(face,s,extra){return Object.assign({face,_a:face,_at:now,walk:s<0
 const _manFast=drawMan;drawMan=function(e,x,y,coat,hat,seated){
   if(e===P||seated||e.hurt>0||e.alert||(e.kick||0)>now||foes.includes(e))return _manFast(e,x,y,coat,hat,seated);
   gait(e);
-  const f=aim(e.face),s=stride(e),look=Math.floor((e._p||0)*7)%6,her=e.name&&WOMEN.test(e.name)?1:0;
+  const f=aim(turning(e,e.face)),s=stride(e),look=Math.floor((e._p||0)*7)%6,her=e.name&&WOMEN.test(e.name)?1:0;
   const key=`m|${coat}|${hat}|${look}|${(e._p||0)>3.5?1:0}|${(e._p||0)<4.5?1:0}|${her}|${e.law?1:0}|${e.kind||''}|${e.story?1:0}|${s<0&&e.act||''}|${s<0&&e.act?e.ap:0}|${s<0||!e.run?0:1}|${f}|${s}`;
   /* breathing is just the picture rising a little */
   posed(key,BOX_MAN,()=>{const still=now;now=0;try{_manFast(model(f*TURN,s,{_p:e._p||0,name:e.name,law:e.law,kind:e.kind,story:e.story,act:e.act,ap:e.ap,run:s<0?0:e.run}),0,0,coat,hat,false)}finally{now=still}},x,y+(s<0?Math.sin(now*2.2+(e._p||0))*.6:0));
@@ -50,7 +55,7 @@ const _manFast=drawMan;drawMan=function(e,x,y,coat,hat,seated){
 const _beastFast=beast;beast=function(e,kind,p,col,face,o={}){
   if(kind==='horse'||o.rider||e.hurt>0||e.alert)return _beastFast(e,kind,p,col,face,o);
   gait(e);
-  const f=aim(face),s=stride(e),graze=Math.round((o.graze||0)*2)/2;
+  const f=aim(turning(e,face)),s=stride(e),graze=Math.round((o.graze||0)*2)/2;
   const key=`b|${kind}|${col}|${o.headCol||''}|${o.spots||''}|${o.mane||''}|${graze}|${f}|${s}`;
   posed(key,BIG.test(kind)?BOX_BIG:BOX_SMALL,()=>{const still=now;now=0;try{_beastFast(model(f*TURN,s,{_p:0}),kind,{x:0,y:0},col,f*TURN,{...o,graze})}finally{now=still}},p.x,p.y);
 };
@@ -132,6 +137,15 @@ const _siteFast=drawSite;drawSite=function(o){
   const k=o.k;
   if(!STILL.has(k)&&k!=='post')return _siteFast(o);
   stillArt('s|'+k+(o.y>87?'s':''),o,()=>_siteFast(o));
+};
+
+/* ===== a building that is nowhere on screen is not drawn, smoke and all ===== */
+const _houseFast=drawBuilding;drawBuilding=function(b){
+  if(g===main_){
+    const hw=W/2/Z+24,hh=H/2/Z+24;
+    if((b.x-b.y-b.h)*32-60>cam.x+hw||(b.x+b.w-b.y)*32+60<cam.x-hw||(b.x+b.y)*16-b.z-130>cam.y+hh||(b.x+b.w+b.y+b.h)*16+50<cam.y-hh)return;
+  }
+  _houseFast(b);
 };
 
 /* ===== prepare buildings before they scroll into view ===== */

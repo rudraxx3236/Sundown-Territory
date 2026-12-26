@@ -226,9 +226,10 @@ const _update=update;update=function(dt){
     beastT=night?18:45;
     const wolves=beasts.filter(b=>b.kind==='wolf').length;
     if(wolves<(night?3:1)&&Math.hypot(P.x-36,P.y-36)>18)spawnBeast('wolf',true);
-    if(beasts.length-wolves<5)spawnBeast('bison');
+    if(beasts.filter(b=>!b.own&&b.kind!=='wolf').length<5)spawnBeast('bison');
   }
   for(const b of beasts){
+    if(b.own)continue;/* bears and gators are moved by world.js */
     b.hurt-=wdt;b.bite-=wdt;b.t-=wdt;const d=dist(b,P),wolf=b.kind==='wolf';
     if(wolf&&d<10)b.alert=true;
     if(b.alert&&d<16){
@@ -277,18 +278,26 @@ function drawBeast(b){
   if(b.kind==='wolf'){const c=b.hurt>0?'#fff':'#77726c';ell(x,y,15,6,'#0003');line(x-9,y-10,x-10+s,y-1,'#55504c',3);line(x+9,y-10,x+10-s,y-1,'#55504c',3);ell(x,y-14,14,6,c);line(x-d*12,y-15,x-d*22,y-12,c,4);ell(x+d*13,y-19,6,5,c);line(x+d*16,y-18,x+d*23,y-16,c,4);poly([x+d*9,y-22,x+d*11,y-29,x+d*14,y-22],c);ell(x+d*15,y-20,1.3,1.3,'#ffcf30')}
   else{const c=b.hurt>0?'#fff':'#5a3a24';ell(x,y,27,10,'#0004');for(const k of[-14,12])line(x+k,y-14,x+k+(k<0?s:-s),y-1,'#2e1c10',7);ell(x-d*6,y-22,19,12,c);ell(x+d*8,y-29,17,17,'#3e2616');ell(x+d*23,y-22,10,11,'#2c1a0e');line(x+d*22,y-31,x+d*29,y-38,'#e0d0a8',3)}
 }
+/* a soft light centred on 0,0: built once, then moved into place wherever it is needed */
+const LIGHTS=new Map();
+function softLight(rgb,r){
+  const key=rgb+'|'+r;let q=LIGHTS.get(key);if(q)return q;
+  if(LIGHTS.size>200)LIGHTS.clear();
+  q=g.createRadialGradient(0,0,0,0,0,r);q.addColorStop(0,`rgba(${rgb},1)`);q.addColorStop(1,`rgba(${rgb},0)`);LIGHTS.set(key,q);return q;
+}
+function lightAt(rgb,x,y,r,box=r){g.translate(x,y);g.fillStyle=softLight(rgb,r);g.fillRect(-box,-box,box*2,box*2);g.translate(-x,-y)}
 ITEMS.push((items,depth,vis)=>{
   for(const d of DECOR)if(vis(d))items.push({k:depth(d),f:()=>drawDecor(d)});
   for(const b of beasts)if(vis(b))items.push({k:depth(b),f:()=>drawBeast(b)});
   if(!train.wait)for(const c of cars())if(c.x>-1&&c.x<N+1&&vis(c))items.push({k:c.x+c.y,f:()=>drawCar(c)});
-  for(const w of weeds)if(vis(w))items.push({k:w.x+w.y,f:()=>{const p=iso(w.x,w.y),h=Math.abs(Math.sin(w.r))*9;ell(p.x,p.y,7,3,'#0003');g.strokeStyle='#8a6a3a';g.lineWidth=1;for(let i=0;i<5;i++){g.beginPath();g.ellipse(p.x,p.y-9-h,9,4+i,w.r+i,0,7);g.stroke()}}});
+  for(const w of weeds)if(vis(w))items.push({k:w.x+w.y,f:()=>{const p=iso(w.x,w.y),h=Math.abs(Math.sin(w.r))*9;ell(p.x,p.y,7,3,'#0003');g.strokeStyle='#8a6a3a';g.lineWidth=1;g.beginPath();for(let i=0;i<5;i++){const a=w.r+i;g.moveTo(p.x+9*Math.cos(a),p.y-9-h+9*Math.sin(a));g.ellipse(p.x,p.y-9-h,9,4+i,a,0,7)}g.stroke()}});
 });
 /* things that sit on the ground: front.js calls these around its own ground painting */
 function groundShake(){if(shake>.3){g.translate(R(-shake,shake)*.5,R(-shake,shake)*.5);shake*=.86}}
 function groundDetails(){
   const cx=cam.x;
   {const q=[iso(0,RAIL-.05),iso(N,RAIL-.05),iso(N,RAIL+1.05),iso(0,RAIL+1.05)];poly(q.flatMap(p=>[p.x,p.y]),'#7d6a58')}
-  for(let x=0;x<N;x+=.5){const a=iso(x,RAIL+.15);if(Math.abs(a.x-cx)>W/Z/2+80||Math.abs(a.y-cam.y)>H/Z/2+80)continue;const b=iso(x,RAIL+.85);line(a.x,a.y,b.x,b.y,'#4a2e1c',5)}
+  g.strokeStyle='#4a2e1c';g.lineWidth=5;g.beginPath();for(let x=0;x<N;x+=.5){const a=iso(x,RAIL+.15);if(Math.abs(a.x-cx)>W/Z/2+80||Math.abs(a.y-cam.y)>H/Z/2+80)continue;const b=iso(x,RAIL+.85);g.moveTo(a.x,a.y);g.lineTo(b.x,b.y)}g.stroke();
   for(const o of[.3,.7]){const a=iso(0,RAIL+o),b=iso(N,RAIL+o);line(a.x,a.y,b.x,b.y,'#9a9490',2.5)}
   CACHES.forEach(([x,y],i)=>{if(!(P.tre>>i&1)){const p=iso(x+.5,y+.5);line(p.x-7,p.y-4,p.x+7,p.y+4,'#5a2410',3);line(p.x+7,p.y-4,p.x-7,p.y+4,'#5a2410',3)}});
   if(fishing){const p=iso(P.x,P.y),q=iso(riverX(P.y),P.y),dx=q.x-p.x,dy=q.y-p.y,m=Math.hypot(dx,dy)||1,tx=p.x+dx/m*55,ty=p.y+dy/m*55+(fishing.bite>0?Math.sin(now*30)*3:0);line(p.x,p.y-42,tx,ty,'#eee8',1);ell(tx,ty,3,3,'#d8321c')}
@@ -303,11 +312,13 @@ const _render=render;render=function(){
   const night=clamp(Math.max((time-17.5)/3,(7-time)/2),0,1);
   if(night>.1){
     g.globalCompositeOperation='lighter';
-    const glow=(x,y,z,r,c)=>{const[a,b]=scr(x,y,z);if(a<-r||b<-r||a>W+r||b>H+r)return;const q=g.createRadialGradient(a,b,0,a,b,r*Z);q.addColorStop(0,`rgba(${c},${night*.42})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(a-r*Z,b-r*Z,r*Z*2,r*Z*2)};
+    const glow=(x,y,z,r,c)=>{const[a,b]=scr(x,y,z),R=r*Z;if(a<-R||b<-R||a>W+R||b>H+R)return;lightAt(c,a,b,Math.round(R/2)*2)};
+    g.globalAlpha=night*.42;
     for(const b of buildings)glow(b.x+b.w/2,b.y+b.h,22,90,'255,170,60');
     for(const c of CAMPS)glow(c.x+.5,c.y+.5,8,130+Math.sin(now*9)*8,'255,130,40');
     if(!train.wait)glow(train.x+1.6,RAIL+.5,20,110,'255,220,150');
     glow(P.x,P.y,20,110,'200,150,90');
+    g.globalAlpha=1;
     g.globalCompositeOperation='source-over';
   }
   const a=weather.a;
