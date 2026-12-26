@@ -149,7 +149,7 @@ const BOUNTIES=[
 const P={x:36,y:36,hp:100,st:100,fo:100,money:25,ammo:36,clip:6,tonic:1,pelts:0,honor:0,wanted:0,done:0,job:null,dmg:34,maxHp:100,face:0,cool:0,reload:0,riding:false,walk:0,hurt:0};
 const horse={x:38,y:37.4,face:1,walk:0,coming:false};
 let foes=[],folk=[],deer=[],shots=[],drops=[],fx=[],marks=[];
-let time=17.3,steady=false,paused=true,now=0,lawT=0,deerT=0;
+let camFocus=null,time=17.3,steady=false,paused=true,now=0,lawT=0,deerT=0;
 const SAVE='sundown-save-v1';
 const KEYS=['x','y','hp','money','ammo','clip','tonic','pelts','honor','wanted','done','dmg','maxHp'];
 const snapshot=()=>({p:Object.fromEntries(KEYS.map(k=>[k,P[k]])),job:P.job?P.job.i:null,time});
@@ -503,7 +503,7 @@ function drawEntity(e){
   }
 }
 function render(){
-  const pi=iso(P.x,P.y);const px=(window.DPR||1)*Z;/* whole screen pixels, so the ground and the things on it move together */cam.x=Math.round(pi.x*px)/px;cam.y=Math.round((pi.y-20)*px)/px;
+  const at=camFocus||P,pi=iso(at.x,at.y);const px=(window.DPR||1)*Z;/* whole screen pixels, so the ground and the things on it move together */cam.x=Math.round(pi.x*px)/px;cam.y=Math.round((pi.y-20)*px)/px;
   rect(0,0,W,H,'#1a100a');
   g.save();g.translate(W/2,H/2);g.scale(Z,Z);g.translate(-cam.x,-cam.y);
   drawGround();
@@ -583,6 +583,7 @@ setInterval(()=>{if(!paused&&P.hp>0)save()},8000);
 <script src="vigor.js"></script>
 <script src="home.js"></script>
 <script src="wilds.js"></script>
+<script src="saga.js"></script>
 <script src="fast.js"></script>
 </body>
 </html>
