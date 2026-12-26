@@ -12,6 +12,10 @@ It is plain JavaScript drawn on a canvas, with no libraries and no build step.
 
 Progress is saved in your browser. The game pauses when you switch to another tab. The fonts load from Google Fonts, so the lettering looks different offline.
 
+## Story
+
+Follow the arrow to Mae Holloway. There are ten chapters in two acts, The Holloway Ranch and Ash on the Gauge, with choices that change the final fight and the epilogue. Press Space or click to move through a scene, and Esc to skip it. **Story so far** in the pause menu recaps your chapters.
+
 ## Controls
 
 | Key | Action |
@@ -62,6 +66,7 @@ The game always draws at the screen's full sharpness. Make sure hardware acceler
 | `art.js`, `detail.js`, `life.js`, `textures.js` | Scenery, buildings and ground |
 | `anim.js`, `dir.js`, `horse.js` | Train and character animation |
 | `ui.js`, `hud2.js`, `front.js` | Title screen, controls and HUD |
+| `saga.js` | Story mode: scenes, subtitles, portraits, choices and the second act |
 | `scenery.js` | Extra ground detail |
 | `home.js` | Main menu artwork and the registry book |
 | `vigor.js` | Townsfolk activities, footprints, night lights and dodge roll |
