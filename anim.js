@@ -103,7 +103,9 @@ function newFlock(){for(let i=0;i<60;i++){const x=clamp(P.x+R(-16,16),3,N-3),y=c
 function drawFlock(f){
   const p=iso(f.x,f.y);
   for(const b of f.birds){const q=iso(b.dx,b.dy);
-    if(!f.up){const peck=Math.sin(now*6+b.p)>.5?3:0,x=p.x+q.x,y=p.y+q.y;ell(x,y,4,1.5,'#0003');blob(x,y-4,3.6,2.6,'#3c3430',null);blob(x+3,y-7+peck,2,2,'#4a403a',null);line(x+5,y-7+peck,x+7,y-6+peck,'#e0a020',1.2)}
+    if(!f.up){const peck=Math.sin(now*6+b.p)>.5?3:0,x=p.x+q.x,y=p.y+q.y;ell(x,y,4,1.5,'#0003');line(x-1,y-2,x-1,y,'#b0603a',.8);line(x+1.4,y-2,x+1.4,y,'#b0603a',.8);
+      shape([x-2,y-5,x-7.5,y-5.6,x-6.5,y-3,x-2,y-2.6],'#4e565e',null);blob(x,y-4,3.6,2.7,'#8a929c');ell(x-.8,y-4.2,2.5,1.6,'#5e666e');line(x-2.6,y-4,x+.6,y-3.4,'#2e343a',.7);
+      blob(x+3,y-7+peck,2,2,'#6e767e');ell(x+2.6,y-5.4+peck*.6,1.5,.9,'#5a7a6a');ell(x+3.6,y-7.4+peck,.55,.55,'#1c0c04');line(x+4.8,y-6.8+peck,x+6.6,y-6+peck,'#e0a020',1.1)}
     else{const x=p.x+q.x+b.vx*f.up*2.2,y=p.y+q.y-4+b.vy*f.up*2.2,w=Math.sin(now*22+b.p)*5;g.globalAlpha=clamp(3-f.up,0,1);line(x-7,y-w,x,y,'#2c2420',2);line(x,y,x+7,y-w,'#2c2420',2);ell(x,y+1,2.5,2,'#2c2420');g.globalAlpha=1}
   }
 }

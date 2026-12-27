@@ -48,14 +48,20 @@ function horseFigure(e,p,col,face,o){
   k.add(mid.d+.2,()=>{const w=BODY,w2=BODY*.96;
     line(rear.x,rear.y,mid.x,mid.y,INK,w+2);line(mid.x,mid.y,chest.x,chest.y,INK,w2+2);line(rear.x,rear.y,mid.x,mid.y,c,w);line(mid.x,mid.y,chest.x,chest.y,c,w2);
     ell(mid.x,mid.y+w*.22,w*.45,w*.16,hurt?'#eee':shade(col,-.18));
-    if(!hurt)hide('horse',col,rear,mid,chest,{body:BODY})});
+    if(!hurt){hide('horse',col,rear,mid,chest,{body:BODY});
+      /* a round barrel: lit along the back, shaded under the belly */
+      line(rear.x,rear.y+w*.27,chest.x,chest.y+w*.27,'#2a0a0038',w*.34);line(rear.x-1,rear.y-w*.25,chest.x-1,chest.y-w*.25,'#fff0c82c',w*.24);
+      const lt=shade(col,.2),sh=shade(col,-.3);
+      for(const[a,s]of[[rear,1],[chest,-1]]){ell(a.x-1.5,a.y-w*.17,w*.24,w*.17,lt+'77');g.strokeStyle=sh;g.lineWidth=1.1;g.beginPath();g.arc(a.x+s*1.5,a.y+1,w*.33,s>0?-.9:2,s>0?1.3:4.2);g.stroke()}
+      /* seen head-on, the chest divides into two muscles; seen from behind, the quarters do */
+      if(Math.abs(k.front)>.6){const a=k.front>0?chest:rear;line(a.x,a.y-1,a.x,a.y+w*.42,sh,1.4);for(const s of[-1,1]){g.strokeStyle=lt;g.lineWidth=1;g.beginPath();g.arc(a.x+s*4,a.y+1,3.6,3.4,5.4);g.stroke()}}}});
   if(o.saddle){const S=BODY*.52,pts=r=>[at(-7,r,cy-2),at(7,r,cy-2),at(-7,r*.5,cy+S),at(7,r*.5,cy+S)];
     k.add(mid.d+1,()=>{shape(hull([...pts(-S),...pts(S)]),'#a8321e');shape(hull([at(-6,-4,cy+S+1),at(5,-4,cy+S+1),at(6,4,cy+S+3),at(-6,4,cy+S+1),at(8,0,cy+S+5),at(-8,0,cy+S+4)]),'#5a2e16');
       const near=at(0,1,cy).d>mid.d?1:-1,side=r=>at(r,near*(S+1),cy-1);
       const t0=side(-7),t1=side(7);line(t0.x,t0.y,t1.x,t1.y,'#e8c060',1.3);for(let i=0;i<6;i++){const f=side(-6+i*2.4);line(f.x,f.y,f.x,f.y+3,'#e8c060',.8)}
       const s0=side(2),s1=at(3,near*(S+2),cy-12);line(s0.x,s0.y,s1.x,s1.y,'#3a2010',1.6);g.strokeStyle='#c8a050';g.lineWidth=1.6;g.beginPath();g.arc(s1.x,s1.y+3,3,0,7);g.stroke();
       const bag=side(-11);blob(bag.x,bag.y+5,5.4,6,'#7a4a22');line(bag.x-4,bag.y+3,bag.x+4,bag.y+3,'#3a2010',1.2);ell(bag.x,bag.y+5,1.1,1.1,'#e8c060');
-      const roll=at(-11,0,cr+S+4);blob(roll.x,roll.y,6.5,4,'#8a8a5a');line(roll.x-2,roll.y-4,roll.x-2,roll.y+4,'#3a2010',1.2)})}
+      const roll=at(-10,0,cr+S+1);blob(roll.x,roll.y,6.5,4,'#8a8a5a');line(roll.x-2,roll.y-4,roll.x-2,roll.y+4,'#3a2010',1.2)})}
   /* neck and head stretch out flat at a gallop */
   const graze=o.graze||0,nod=Math.sin(t*Math.PI*2*q.beat+.6)*q.nod*m,shake=idle>.9&&!graze&&Math.sin(now*.37+(e._p||0))>.95?Math.sin(now*22)*3:0;
   const nx=(q.neck[0]-11)*m+11,ny=(q.neck[1]-19)*m+19;
@@ -63,19 +69,25 @@ function horseFigure(e,p,col,face,o){
   const nb=at(L*.85,0,cf+BODY*.18),ne=at(headF,shake,headH),tip=at(headF+13-up*3,shake*1.5,headH-4.5-graze*6-(q===GAITS.gallop?-2*m:0));
   k.bone(nb,ne,c,10,.3);
   k.add((ne.d+tip.d)/2+.6,()=>{limb(ne.x,ne.y,tip.x,tip.y,c,7.4);blob(ne.x,ne.y,5,5,c,null);blob(tip.x,tip.y,2.4,2.4,dk,null);ell(tip.x+1,tip.y-.5,.9,.9,INK);
+    if(!hurt){line(ne.x,ne.y-2.6,tip.x,tip.y-1.6,shade(col,.22),1.2);line(ne.x+.5,ne.y+3,(ne.x+tip.x*2)/3,(ne.y+tip.y*2)/3+2.6,shade(col,-.3),1.1);
+      ell(tip.x-1.2,tip.y+.4,.7,.9,'#1c0c04');line(tip.x-2,tip.y+2,tip.x+1,tip.y+1.6,'#1c0c0477',.8);
+      for(let i=-1;i<=1;i++)line(ne.x+i*1.4,ne.y-4.4,ne.x+i*2+(tip.x-ne.x)*.22,ne.y-1+(tip.y-ne.y)*.22,mane,1.2)}
     if((e._p||0)%3<2)line((ne.x*3+tip.x)/4,(ne.y*3+tip.y)/4-2.5,(ne.x+tip.x*3)/4,(ne.y+tip.y*3)/4-1.5,'#efe6d0',2.2);
     if(o.saddle){const nx0=(ne.x+tip.x*2)/3,ny0=(ne.y+tip.y*2)/3;line(nx0,ny0-4,nx0,ny0+4,'#3a2010',1.5);line(ne.x,ne.y,nx0,ny0,'#3a2010',1.3);
       const rein=at(8,0,cy+10);g.strokeStyle='#3a2010';g.lineWidth=1.1;g.beginPath();g.moveTo(nx0,ny0+3);g.quadraticCurveTo((nx0+rein.x)/2,Math.max(ny0,rein.y)+9,rein.x,rein.y);g.stroke()}});
   for(const r of[-1,1]){
     const eye=at(headF+3,r*3.8+shake,headH+1);if(eye.d>ne.d-1)k.add(eye.d+1.5,()=>ell(eye.x,eye.y,1.5,1.5,INK));
-    const pin=q===GAITS.gallop?m:0,base=at(headF-1,r*3+shake,headH+3),tipE=at(headF-2-pin*6,r*4.5+shake,headH+9-pin*3);k.bone(base,tipE,c,2.6,.9);
+    const pin=q===GAITS.gallop?m:0,base=at(headF-1,r*3+shake,headH+3),tipE=at(headF-2-pin*6,r*4.5+shake,headH+8-pin*3);k.bone(base,tipE,c,3.4,.9);
+    if(!hurt)k.add((base.d+tipE.d)/2+1.2,()=>line((base.x*2+tipE.x)/3,(base.y*2+tipE.y)/3,(base.x+tipE.x*4)/5,(base.y+tipE.y*4)/5,'#b87a5c',1));
   }
   /* mane and tail stream with speed */
   for(let i=0;i<8;i++){const u=i/7,fx=L*.85+(headF-L*.85)*u,h=cf+BODY*.4+(headH+2.7-cf-BODY*.4)*u,wave=Math.sin(now*14-i*.9)*2.2*q.tail*m;
-    k.bone(at(fx,0,h),at(fx-5-q.tail*m*7,wave,h-3+q.tail*m*4),mane,2.8,1.1)}
+    k.bone(at(fx,0,h),at(fx-5-q.tail*m*7,wave,h-3+q.tail*m*4),mane,2.8,1.1);
+    if(i%2){const a=at(fx-.8,0,h),b=at(fx-4-q.tail*m*6,wave*.8,h-1.6+q.tail*m*3);k.add((a.d+b.d)/2+1,()=>line(a.x,a.y,b.x,b.y,shade(mane,.34),.8))}}
   const fast=q.tail*m,sw=Math.sin(now*(m>.3?11:2.3)+(e._p||0))*(3+fast*2),swish=idle>.9&&Math.sin(now*.8+(e._p||0))>.7?Math.sin(now*7)*7:0;
   const t0=at(-L-2,0,cr+BODY*.2),t1=at(-L-10-fast*11,sw*.5+swish,cr-2+fast*8),t2=at(-L-11-fast*22,sw+swish*1.6,cr-16+fast*18);
   k.bone(t0,t1,mane,6);k.bone(t1,t2,mane,5);
+  k.add((t1.d+t2.d)/2+1,()=>{const hi=shade(mane,.34);for(const d of[-1.6,1.4]){line(t0.x+d*.5,t0.y,t1.x+d,t1.y,hi,.8);line(t1.x+d,t1.y,t2.x+d*1.3,t2.y+2,hi,.8)}});
   if(o.rider){
     /* the rider posts at the trot, leans into the gallop and hangs back when she rears */
     const post=q===GAITS.trot?Math.max(0,Math.sin(t*Math.PI*4))*3*m:0,crouch=q===GAITS.gallop?-2*m:0;

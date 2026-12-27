@@ -50,6 +50,19 @@
 .touch #belt{display:none}.touch #honorBar{left:calc(10px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));transform:scale(.6);transform-origin:0 100%}
 .touch #cashTag{left:auto;right:0;top:-28px}
 @media(max-width:620px){#banner{font-size:13px;padding:4px 12px;left:44%}#banner::before,#banner::after{display:none}}
+#banner,#poster,#honorBar{outline:1px solid #8a5a2a99;outline-offset:-6px}
+#banner{text-shadow:0 1px 0 #fff6dc}
+#poster{background:radial-gradient(circle,#f8e4a8 0 1.2px,#6a4a1e 2px 3px,#0000 3.6px) 3px 3px/calc(100% - 6px) 8px no-repeat,radial-gradient(ellipse at 40% 30%,#f5e8c6,#e6d2a4 65%,#c9ac74)}
+#poster h4{text-shadow:0 1px 0 #fff6dc}#poster b{border-block-style:double;border-block-width:4px}
+#obj{outline:1px solid #8a5a2a88;outline-offset:-5px}
+#belt{outline:1px dashed #e8c890aa;outline-offset:-6px}
+#belt button{box-shadow:inset 0 0 0 2px #f8eed2,inset 0 0 0 3px #8a5a2a77,inset 0 0 8px #8a5a2a88,0 2px 3px #0008}
+#arms{outline:1px dashed #c8a87066;outline-offset:-5px}
+#armsTxt{box-shadow:inset 0 0 0 2px #f8eed2,inset 0 0 0 3px #8a5a2a77}
+#armsName{letter-spacing:.04em;border-bottom:3px double #5a3a1e88;padding-bottom:1px}
+#honorTrack::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 1px),#2a1a1077 calc(10% - 1px) 10%)}
+.core{filter:drop-shadow(0 1px 0 #f4dc94)}
+#obj,#poster,#honorBar{border-image:linear-gradient(135deg,#f6dc8c,#8a6420 30%,#e8c468 55%,#6a4a14 80%,#d8b460) 3}
 `;document.head.appendChild(s)}
 
 const h2=document.createElement('div');h2.id='h2';
@@ -102,6 +115,9 @@ itemArt($('slot3').firstChild,'lasso');itemArt($('slot4').firstChild,'tonic');it
   c.beginPath();c.arc(88,19,13,0,7);c.strokeStyle=ink;c.lineWidth=8;c.stroke();c.strokeStyle=brass(75,6,101,32);c.lineWidth=5;c.stroke();
   pen(c,[80,20,96,20,94,34,82,34],brass(80,20,96,34));for(let x=83;x<95;x+=3)pen(c,[x,22,x+1,22,x+1,32,x,32],'#5a4018',0);
   disc(c,88,108,86,brass(10,30,170,190),2);disc(c,88,108,78,brass(160,170,20,50),1);disc(c,88,108,72,'#e8d6a8',2);
+  /* knurled rim and a ring of minute marks */
+  for(let i=0;i<72;i++){const a=i/72*6.2832,x=Math.cos(a),y=Math.sin(a);c.beginPath();c.moveTo(88+x*83,108+y*83);c.lineTo(88+x*(i%6?81:79),108+y*(i%6?81:79));c.strokeStyle='#5a401899';c.lineWidth=1;c.stroke()}
+  for(let i=0;i<8;i++){const a=i*.7854+.39;disc(c,88+Math.cos(a)*75,108+Math.sin(a)*75,1.8,'#f4dc94',.8)}
 }
 function coreDraw(id,v,core,kind){
   const k=(v*50|0)+'/'+(core*50|0);if(cache[id]===k)return;cache[id]=k;

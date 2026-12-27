@@ -35,15 +35,23 @@ const _paintOld=paintBuilding;paintBuilding=function(b){
     quad(f,0,0,1,7,'#7d6a5a',INK,1);
     for(let r=0;r<2;r++)for(let u=r*.04;u<.97;u+=.09)quad(f,u+.006,.7+r*3.3,Math.min(1,u+.082),3.2+r*3.3,['#9a887a','#6e5e52','#8a7468','#a89484'][H(u*50|0,r+40)*4|0]);
   }
+  /* warm light high on the walls, cool shade down near the dirt */
+  for(const[f,warm]of[[F,'#ffdc9a3a'],[S,'#ffdc9a18']]){const a=f(.5,z),c=f(.5,0),q=g.createLinearGradient(a[0],a[1],c[0],c[1]);q.addColorStop(0,warm);q.addColorStop(.5,'#ffdc9a00');q.addColorStop(1,'#24083070');quad(f,0,0,1,z,q)}
   quad(F,0,7,.028,z,trim,INK,.7);quad(F,.972,7,1,z,trim,INK,.7);quad(S,0,7,.022,z,shade(side,.3),INK,.7);quad(S,.978,7,1,z,shade(side,.3),INK,.7);
 
   const win=(f,u,v,uw,vh,shutters)=>{
+    quad(f,u-.03,v-7.6,u+uw+.03,v-4.2,'#1c0c043a');                    // shadow under the sill
     quad(f,u-.022,v-2,u+uw+.022,v+vh+2,trim,INK,.9);quad(f,u,v,u+uw,v+vh,glass,INK,.7);
     if(!night){quad(f,u+uw*.08,v+vh*.55,u+uw*.4,v+vh-1,'#9ab4c444');seg(f,u+uw*.2,v+2,u+uw*.85,v+vh-2,'#cfe0ea44',1.4)}
     quad(f,u,v+vh*.6,u+uw*.28,v+vh,'#b8503c99');quad(f,u+uw*.72,v+vh*.6,u+uw,v+vh,'#b8503c99');
     seg(f,u+uw/2,v,u+uw/2,v+vh,trim,1.3);seg(f,u,v+vh*.5,u+uw,v+vh*.5,trim,1.3);
     quad(f,u-.038,v-4.5,u+uw+.038,v-2,shade(trim,-.25),INK,.6);quad(f,u-.03,v+vh+2,u+uw+.03,v+vh+4.5,shade(trim,.15),INK,.6);
-    if(shutters)for(const[a,c]of[[u-.068,u-.026],[u+uw+.026,u+uw+.068]]){quad(f,a,v-1,c,v+vh+1,shade(b.roof,.2),INK,.7);for(let k=v+2;k<v+vh;k+=3.2)seg(f,a,k,c,k,shade(b.roof,-.25),.7)}
+    /* recessed frame, sill edge, lintel keystone and nail heads */
+    seg(f,u+.004,v+vh-.8,u+uw-.004,v+vh-.8,'#1c0c0499',1.6);seg(f,u+.006,v+1,u+.006,v+vh-1,'#1c0c0466',1.3);seg(f,u-.038,v-2.4,u+uw+.038,v-2.4,shade(trim,.4),.8);
+    quad(f,u+uw/2-.012,v+vh+1.6,u+uw/2+.012,v+vh+6,shade(trim,.3),INK,.5);
+    for(const du of[-.011,uw+.011])for(const dv of[1.5,vh-1.5]){const q=f(u+du,v+dv);ell(q[0],q[1],.7,.7,'#2a160c')}
+    if(shutters)for(const[a,c]of[[u-.068,u-.026],[u+uw+.026,u+uw+.068]]){quad(f,a,v-1,c,v+vh+1,shade(b.roof,.2),INK,.7);for(let k=v+2;k<v+vh;k+=3.2){seg(f,a,k,c,k,shade(b.roof,-.25),.7);seg(f,a+.004,k+.9,c-.004,k+.9,shade(b.roof,.45),.5)}
+      for(const k of[v+1.5,v+vh-2]){seg(f,a,k,c,k,'#2a1c14',1.1);const q=f(a+.006,k);ell(q[0],q[1],.8,.8,'#b0a080')}}
   };
   const low=Math.min(17,ph-20);
   win(F,.11,9,.17,low,true);win(F,.72,9,.17,low,true);
@@ -55,7 +63,10 @@ const _paintOld=paintBuilding;paintBuilding=function(b){
   if(b.sign==='SALOON'){for(const[a,c]of[[.414,.496],[.504,.586]]){quad(F,a,8,c,dh*.72,'#a06a36',INK,.8);for(let k=11;k<dh*.72-2;k+=3)seg(F,a+.008,k,c-.008,k,'#3a2210',.8)}}
   else{quad(F,.415,0,.585,dh-1,shade(b.roof,.3),INK,.8);for(let u=.445;u<.58;u+=.03)seg(F,u,1,u,dh-2,shade(b.roof,-.1),.8);
     quad(F,.45,dh*.55,.55,dh-4,glass,INK,.7);seg(F,.5,dh*.55,.5,dh-4,trim,.9);const k=F(.56,dh*.42);ell(k[0],k[1],1.7,1.7,'#e8b848')}
-  {const q=[...pt(x+w*.39,y+h+.22),...pt(x+w*.61,y+h+.22),...pt(x+w*.61,y+h),...pt(x+w*.39,y+h)];shape(q,'#6a5a4a',INK,.8)}
+  if(b.sign!=='SALOON'){for(const[v0,v1]of[[3,dh*.42],[dh*.46,dh*.5]]){quad(F,.432,v0,.568,v1,shade(b.roof,.18),INK,.6);seg(F,.436,v1-.8,.564,v1-.8,shade(b.roof,.55),.7);seg(F,.436,v0+.8,.564,v0+.8,'#1c0c0488',.9)}}
+  for(const v of[5,dh-7])seg(F,.415,v,.445,v,'#2a1c14',1.5);
+  quad(F,.38,dh+3,.62,dh+6,shade(trim,.15),INK,.7);seg(F,.39,dh+1.6,.61,dh+1.6,'#1c0c0455',1);
+  {const q=[...pt(x+w*.39,y+h+.22),...pt(x+w*.61,y+h+.22),...pt(x+w*.61,y+h),...pt(x+w*.39,y+h)];shape(q,'#6a5a4a',INK,.8);line(...pt(x+w*.39,y+h+.11),...pt(x+w*.61,y+h+.11),'#2a1c1488',.8)}
 
   /* roof: two shingled slopes, ridge running front to back */
   const cx=x+w/2;
@@ -70,15 +81,21 @@ const _paintOld=paintBuilding;paintBuilding=function(b){
       line(...P0(t0,0),...P0(t0,1),'#1c0c0488',1.3);line(...P0(t0+.022,0),...P0(t0+.022,1),'#ffe8c022',.7)}
     for(let i=0;i<14;i++){const q=P0(H(i,51)*.9,H(i,52));ell(q[0],q[1],2+H(i,53)*3,1+H(i,54),i%4?'#1c0c0433':'#8a9a5a44')}
     line(...P0(0,0),...P0(0,1),shade(b.roof,-.45),3);
+    {const a=P0(1,.5),c=P0(0,.5),q=g.createLinearGradient(a[0],a[1],c[0],c[1]);q.addColorStop(0,'#ffe2a838');q.addColorStop(.5,'#ffe2a800');q.addColorStop(1,'#1c042452');shape([...P0(0,0),...P0(0,1),...P0(1,1),...P0(1,0)],q,null)}
   };
+  quad(S,0,z-6,1,z,'#1c0c0455');                                      // the eave shades the top of the wall
   slope(x-.18,.2);slope(x+w+.18,-.12);
+  for(const ex of[x-.18,x+w+.18]){ /* fascia board and the ends of the shingles along each eave */
+    line(...pt(ex,y-.12,z),...pt(ex,y+h+.12,z),shade(trim,-.2),2.4);line(...pt(ex,y-.12,z+1),...pt(ex,y+h+.12,z+1),shade(trim,.25),.7);
+    for(let s=.04;s<1;s+=.09){const q=pt(ex,y-.12+(h+.24)*s,z-1.6);ell(q[0],q[1],1,1.2,shade(b.roof,-.35))}}
+  for(let t=0;t<1.01;t+=.2){const q=pt(cx,y-.12+(h+.24)*t,z+rh+1.2);ell(q[0],q[1],1.5,1.1,shade(b.roof,.55))}
   line(...pt(cx,y-.12,z+rh),...pt(cx,y+h+.12,z+rh),shade(b.roof,.4),3);line(...pt(cx,y-.12,z+rh-2),...pt(cx,y+h+.12,z+rh-2),'#1c0c0466',1);
 
   /* chimney, under the smoke */
   {const A=iso(x,y),B=iso(x+w,y),C=iso(x+w,y+h),Mx=(A.x+C.x)/2,My=(A.y+C.y)/2-z-24,hx=(B.x+Mx)/2,hy=(B.y-z+My)/2;
     shape([hx-7,hy,hx,hy+4,hx,hy-23,hx-7,hy-27],'#9a5a44');shape([hx,hy+4,hx+7,hy,hx+7,hy-27,hx,hy-23],'#70402e');
     for(let k=1;k<6;k++){line(hx-7,hy-k*4.5,hx,hy+4-k*4.5,'#3a1e14',.8);line(hx,hy+4-k*4.5,hx+7,hy-k*4.5,'#3a1e14',.8);const o=k%2*3;line(hx-5+o,hy+1-k*4.5,hx-5+o,hy+5.5-k*4.5,'#3a1e14',.7);line(hx+2+o,hy+3-k*4.5,hx+2+o,hy+7-k*4.5,'#3a1e14',.7)}
-    shape([hx-9,hy-27,hx,hy-22,hx+9,hy-27,hx,hy-32],'#5a4038')}
+    shape([hx-9,hy-27,hx,hy-22,hx+9,hy-27,hx,hy-32],'#5a4038');line(hx-9,hy-27,hx,hy-22,'#a88a76',.9);line(hx-7,hy,hx-7,hy-25,'#e0a88444',1);ell(hx,hy-27,3.4,1.8,'#1c0e08')}
 
   if(b.sign&&b.sign!=='BARN'){
     /* stepped false front with cornice and painted signboard */
@@ -90,6 +107,8 @@ const _paintOld=paintBuilding;paintBuilding=function(b){
     g.font="15px Rye,serif";g.textAlign='center';const tw=Math.max(58,g.measureText(b.sign).width+18);
     shape([-tw/2-2,-14,tw/2+2,-14,tw/2+2,9,-tw/2-2,9],'#4a2814');shape([-tw/2,-12,tw/2,-12,tw/2,7,-tw/2,7],'#e6d2a0');
     for(let i=0;i<14;i++)ell(-tw/2+H(i,61)*tw,-11+H(i,62)*17,1.5,.8,'#8a6a4044');
+    g.strokeStyle='#8a5a2a';g.lineWidth=.8;g.strokeRect(-tw/2+2,-10,tw-4,15);
+    for(const s of[-1,1])for(const t of[-1,1]){ell(s*(tw/2+.2),-2.5+t*9.5,1,1,'#d8b060')}
     g.fillStyle='#2a1208';g.fillText(b.sign,1,3);g.fillStyle='#7a2a16';g.fillText(b.sign,0,2);
     for(const s of[-1,1])ell(s*(tw/2-3),-2.5,1.3,1.3,'#4a2814');g.restore();
   }else{
@@ -111,6 +130,8 @@ const _paintOld=paintBuilding;paintBuilding=function(b){
   const post=shade(wall,.34);
   for(const u of[0,.34,.66,1]){
     limb(...out(u,0),...out(u,ph-11),post,3.4);line(...out(u,1),...out(u,ph-12),'#1c0c0466',.8);
+    for(const v of[1.4,ph-15]){const q=out(u,v);shape([q[0]-3,q[1]-1.6,q[0]+3,q[1]-1.6,q[0]+3,q[1]+1.6,q[0]-3,q[1]+1.6],shade(post,-.12),INK,.6)}
+    {const q=out(u,3),r=out(u,ph-18);line(q[0]-1,q[1],r[0]-1,r[1],shade(post,.35),.7)}
     for(const d of[-1,1])if(u+d*.08>=0&&u+d*.08<=1)line(...out(u,ph-19),...out(u+d*.08,ph-12),post,2);
     quad((a,v)=>out(a,v),u-.02,ph-14,u+.02,ph-12,shade(post,.2),INK,.6);
   }

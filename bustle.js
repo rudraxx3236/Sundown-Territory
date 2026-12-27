@@ -107,8 +107,11 @@ TOWNSPOTS.forEach((t,i)=>{
 });
 
 function paintBit(k,v){
-  const barrel=(x,y)=>{shape([x-8,y-18,x+8,y-18,x+9,y-9,x+8,y,x-8,y,x-9,y-9],'#8a5a30');line(x-9,y-13,x+9,y-13,'#3a2a20',2);line(x-9,y-5,x+9,y-5,'#3a2a20',2);ell(x,y-18,8,3,'#a87444')};
-  const crate=(x,y)=>{shape([x-9,y-15,x+9,y-15,x+9,y,x-9,y],'#b08048');line(x-9,y-15,x+9,y,'#6a4a28',2);line(x-9,y,x+9,y-15,'#6a4a28',2);shape([x-9,y-15,x-4,y-20,x+14,y-20,x+9,y-15],'#c89a5c')};
+  const barrel=(x,y)=>{shape([x-8,y-18,x+8,y-18,x+9,y-9,x+8,y,x-8,y,x-9,y-9],'#8a5a30');for(const d of[-5,-1.5,2,5.5])line(x+d*.9,y-17,x+d,y-1,'#4a2c1488',.8);line(x-6,y-16,x-6.6,y-2,'#e0ac7066',1.6);line(x+6,y-16,x+6.6,y-2,'#2a160c55',2);
+    for(const v of[13,5]){line(x-9,y-v,x+9,y-v,'#3a2a20',2);line(x-8,y-v-.8,x+2,y-v-.8,'#a89880',.6);for(const d of[-6,6])ell(x+d,y-v,.6,.6,'#c8b89a')}
+    ell(x,y-18,8,3,'#a87444');ell(x,y-18,5.6,1.9,'#8a5a30');line(x-5,y-18,x+5,y-18,'#5a381c',.7);ell(x+2,y-18.4,1,.6,'#2a160c')};
+  const crate=(x,y)=>{shape([x-9,y-15,x+9,y-15,x+9,y,x-9,y],'#b08048');line(x-9,y-15,x+9,y,'#6a4a28',2);line(x-9,y,x+9,y-15,'#6a4a28',2);shape([x-9,y-15,x-4,y-20,x+14,y-20,x+9,y-15],'#c89a5c');for(const d of[-3,3])line(x+d,y-15,x+d+5,y-20,'#7a5430',.8);
+    line(x-8,y-14,x+8,y-14,'#e8c48866',1);for(const[a,b]of[[-7,-13],[7,-13],[-7,-2],[7,-2]])ell(x+a,y+b,.7,.7,'#2a1c10')};
   if(k==='barrels'){barrel(-9,0);barrel(9,3);barrel(0,-9)}
   else if(k==='crates'){crate(-10,2);crate(9,4);crate(-1,-13)}
   else if(k==='sacks'){for(const[x,y]of[[-9,0],[8,2],[0,-8]]){blob(x,y-7,10,8,'#d0b884');shape([x-3,y-14,x+3,y-14,x+5,y-19,x-5,y-19],'#d0b884');line(x-4,y-14,x+4,y-14,'#6a4a28',1.5)}}

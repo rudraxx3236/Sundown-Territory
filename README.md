@@ -78,4 +78,5 @@ The game always draws at the screen's full sharpness. Make sure hardware acceler
 | `polish.js` | Gunfight tactics, menu layouts, quest list and map labels |
 | `feel.js` | Hit feedback, map markers, ambient sound, auto-pause and the speed line |
 | `nav.js` | How people and animals get around obstacles |
+| `escape.js` | Escaping the law: line of sight, hiding, losing hounds and giving yourself up |
 | `fast.js` | Cached drawing, lighting and shadows, and starts the game (load it last) |
