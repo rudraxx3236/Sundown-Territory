@@ -301,7 +301,8 @@ function toggleSteady(){
 }
 function interaction(){
   if(P.riding)return{text:'Dismount',fn:()=>{P.riding=false;horse.x=P.x;horse.y=P.y;move(P,.7,-.7);}};
-  for(const b of buildings)if(b.use&&dist(P,b.door)<1.6)return{text:'Enter '+b.sign.toLowerCase()+(b.use==='store'?' store':''),fn:{sheriff,store,saloon,stable}[b.use]};
+  for(const b of buildings){const fn={sheriff,store,saloon,stable}[b.use];/* other kinds of door, such as the depot, are handled elsewhere */
+    if(fn&&dist(P,b.door)<1.6)return{text:'Enter '+b.sign.toLowerCase()+(b.use==='store'?' store':''),fn}}
   if(dist(P,horse)<1.5)return{text:'Mount horse',fn:()=>{P.riding=true;P.x=horse.x;P.y=horse.y;horse.coming=false}};
   return null;
 }
@@ -604,6 +605,7 @@ setInterval(()=>{if(!paused&&P.hp>0)save()},8000);
 <script src="home.js"></script>
 <script src="wilds.js"></script>
 <script src="saga.js"></script>
+<script src="aid.js"></script>
 <script src="fast.js"></script>
 </body>
 </html>
