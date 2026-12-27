@@ -1,6 +1,6 @@
 'use strict';
 /* Sundown Territory: depth. Shadows cast by a low sun, shade where walls meet the ground,
-   rolling land, and light and haze over the whole view. */
+   rolling land, and warm light over the view. */
 const DEPTH={on:true};
 
 /* where the shadows fall: down and to the right, long early and late, short at noon */
@@ -42,7 +42,7 @@ const flat=new WeakMap();
 function outlineOf(src){
   let c=flat.get(src);
   if(!c){
-    c=document.createElement('canvas');c.width=src.width/2|0;c.height=src.height/2|0;
+    c=document.createElement('canvas');c.width=src.width;c.height=src.height;
     const k=c.getContext('2d');k.drawImage(src,0,0,c.width,c.height);k.globalCompositeOperation='source-in';k.fillStyle='#24101c';k.fillRect(0,0,c.width,c.height);
     BOXES.set(c,[0,0,c.width,c.height]);flat.set(src,c);
   }
@@ -76,10 +76,10 @@ function castShadow(img,p,s,w,h,left,top){
     /* corners of the slanted picture, measured from the feet; sizes in world units */
     const xs=[],ys=[];for(const[x,y]of[[left,top],[left+w,top],[left,top+h],[left+w,top+h]]){xs.push(x-y*len);ys.push(-y*dy)}
     const x0=Math.min(...xs),y0=Math.min(...ys),W_=Math.max(...xs)-x0,H_=Math.max(...ys)-y0,c=document.createElement('canvas');
-    c.width=Math.max(2,Math.ceil(W_));c.height=Math.max(2,Math.ceil(H_));
-    const k=c.getContext('2d',{willReadFrequently:true});k.setTransform(1,0,-len,-dy,-x0,-y0);k.drawImage(img,left,top,w,h);
+    c.width=Math.max(2,Math.ceil(W_*2));c.height=Math.max(2,Math.ceil(H_*2));
+    const k=c.getContext('2d',{willReadFrequently:true});k.setTransform(2,0,-len*2,-dy*2,-x0*2,-y0*2);k.drawImage(img,left,top,w,h);
     BOXES.set(c,paintedBox(c));
-    if(by.size>6)by.clear();by.set(key,q={c,x0,y0,w:c.width,h:c.height});
+    if(by.size>6)by.clear();by.set(key,q={c,x0,y0,w:c.width/2,h:c.height/2});
   }
   g.drawImage(q.c,p.x+q.x0,p.y+q.y0,q.w,q.h);
 }
@@ -116,7 +116,7 @@ const _bakeDepth=bakeGround;bakeGround=function(tx,ty){
   for(let y=Math.floor((y0-R_)/CELL_H);y<=(y0+gSize+R_)/CELL_H;y++)for(let x=Math.floor((x0-R_)/CELL_W);x<=(x0+gSize+R_)/CELL_W;x++){
     if(hash(x,y,201)<.3)continue;
     const cx=(x+hash(x,y,202))*CELL_W,cy=(y+hash(x,y,203))*CELL_H,r=80+hash(x,y,204)*80;
-    for(const[ox,oy,col,a]of[[-r*.22,-r*.12,'255,224,170',.17],[r*.26,r*.16,'46,20,30',.20]]){
+    for(const[ox,oy,col,a]of[[-r*.22,-r*.12,'255,224,170',.09],[r*.26,r*.16,'46,20,30',.12]]){
       k.save();k.translate(cx+ox,cy+oy);k.scale(1,.55);
       const q=k.createRadialGradient(0,0,0,0,0,r*.85);q.addColorStop(0,`rgba(${col},${a})`);q.addColorStop(1,`rgba(${col},0)`);
       k.fillStyle=q;k.fillRect(-r,-r,r*2,r*2);k.restore();
@@ -131,10 +131,8 @@ dropTiles();
 document.head.insertAdjacentHTML('beforeend',`<style>
 #air{position:fixed;inset:0;pointer-events:none;transition:opacity 1.2s;
 background:
- linear-gradient(180deg,rgba(188,204,226,.34),rgba(214,208,205,.14) 16%,rgba(214,208,205,0) 36%),
- radial-gradient(130% 110% at 0% 0%,rgba(255,206,130,.22),rgba(255,206,130,0) 55%),
- radial-gradient(105% 95% at 50% 46%,rgba(20,8,6,0) 52%,rgba(20,8,6,.22) 78%,rgba(16,6,8,.50)),
- linear-gradient(0deg,rgba(40,14,4,.22),rgba(40,14,4,0) 24%)}
+ radial-gradient(130% 110% at 0% 0%,rgba(255,206,130,.10),rgba(255,206,130,0) 50%),
+ radial-gradient(115% 105% at 50% 46%,rgba(20,8,6,0) 62%,rgba(20,8,6,.14) 84%,rgba(16,6,8,.34))}
 </style>`);
 const air_=document.createElement('div');air_.id='air';cv.after(air_);
 let airNow='';

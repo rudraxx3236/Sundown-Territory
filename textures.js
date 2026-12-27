@@ -20,9 +20,9 @@ paintTiles=function(k,cx,cy){
       continue;
     }
     /* grain */
-    for(let i=0;i<26;i++){const q=at(i);k.fillStyle=t===6?(i%2?'#ffffffb0':'#9ab0c850'):i%3===0?'#fff0d030':i%3===1?'#3a1c0a2c':'#00000016';k.fillRect(q.x,q.y,1+(i%5===0),1)}
+    for(let i=0;i<7;i++){const q=at(i);k.fillStyle=t===6?(i%2?'#ffffffb0':'#9ab0c850'):i%3===0?'#fff0d030':i%3===1?'#3a1c0a2c':'#00000016';k.fillRect(q.x,q.y,1+(i%5===0),1)}
     if(t===0||t===1){
-      if(H(50)<.3){const q=at(51);for(let i=0;i<3;i++)L('#f4d0a04a',1.2,q.x-13+i*2,q.y+i*4,q.x-4+i*2,q.y-2+i*4,q.x+6+i*2,q.y+i*4,q.x+14+i*2,q.y-1+i*4)}
+      if(H(50)<.07){const q=at(51);for(let i=0;i<3;i++)L('#f4d0a04a',1.2,q.x-13+i*2,q.y+i*4,q.x-4+i*2,q.y-2+i*4,q.x+6+i*2,q.y+i*4,q.x+14+i*2,q.y-1+i*4)}
       else if(H(50)>.82){const q=at(52);let px=q.x,py=q.y;for(let i=0;i<5;i++){const nx=px+4+H(i+53)*6,ny=py+H(i+59)*9-4.5;L('#5a2e1470',.9,px,py,nx,ny);L('#f0c89050',.6,px,py+1,nx,ny+1);if(i%2)L('#5a2e1450',.7,nx,ny,nx+H(i+64)*8-4,ny+5);px=nx;py=ny}}
       for(let i=0;i<4;i++){const q=at(70+i),r=1+H(i+75)*2;E(q.x+1,q.y+1,r,r*.6,'#3a1c0a50');E(q.x,q.y,r,r*.65,['#b08a6a','#8a6248','#d4b08c'][i%3])}
     }else if(t===2){

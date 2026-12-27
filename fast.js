@@ -110,7 +110,7 @@ function light(c,[l,t,w,h]){
   if(rimCanvas.width<c.width||rimCanvas.height<c.height){rimCanvas.width=Math.max(rimCanvas.width,c.width);rimCanvas.height=Math.max(rimCanvas.height,c.height)}
   const n=rimCanvas.getContext('2d');n.globalCompositeOperation='source-over';n.clearRect(0,0,rimCanvas.width,rimCanvas.height);n.drawImage(c,0,0);
   n.globalCompositeOperation='source-in';n.fillStyle='#1a0b05';n.fillRect(0,0,rimCanvas.width,rimCanvas.height);
-  k.globalCompositeOperation='destination-over';k.globalAlpha=.75;
+  k.globalCompositeOperation='destination-over';k.globalAlpha=.42;
   const d=Math.max(1,Math.round(c.width/Math.max(96,c.width/2)));
   for(const[x,y]of[[-d,0],[d,0],[0,-d],[0,d]])k.drawImage(rimCanvas,0,0,c.width,c.height,x,y,c.width,c.height);
   k.restore();

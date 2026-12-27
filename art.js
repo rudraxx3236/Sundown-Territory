@@ -1,18 +1,18 @@
 'use strict';
 /* Sundown Territory: art pass. Repaints terrain, structures, creatures and scenery. */
-const INK='#2a160c';
+const INK='#4b3122';
 const hash=(x,y,k=0)=>{let h=(x*374761393+y*668265263+k*1442695041)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967296};
 function shade(hex,f){const n=parseInt(hex.slice(1),16),c=v=>clamp(Math.round(f<0?v*(1+f):v+(255-v)*f),0,255);return'#'+((1<<24)|(c(n>>16)<<16)|(c(n>>8&255)<<8)|c(n&255)).toString(16).slice(1)}
 function shape(pts,fill,edge=INK,lw=1){poly(pts,fill);if(edge){g.strokeStyle=edge;g.lineWidth=lw;g.lineJoin='round';g.stroke()}}
 function blob(x,y,rx,ry,fill,edge=INK){ell(x,y,rx,ry,fill);if(edge){g.strokeStyle=edge;g.lineWidth=1;g.stroke()}}
-function limb(x1,y1,x2,y2,c,w){line(x1,y1,x2,y2,INK,w+2);line(x1,y1,x2,y2,c,w)}
+function limb(x1,y1,x2,y2,c,w){line(x1,y1,x2,y2,INK,w+1.3);line(x1,y1,x2,y2,c,w)}
 function shadow(x,y,rx,ry){const s=clamp((time-12)/6,-1,1);ell(x+s*rx*.7,y+1,rx*(1+Math.abs(s)*.6),ry,'#1c0c0438')}
 
 /* ----- terrain, cached in chunks ----- */
-const CH=8,chunks=new Map(),BASE=['#c48d54','#b98150','#918c4c','#ab784a','#4c7f8c','#7b5433','#dfe5ea','#5f6a42','#b5603c','#7d5232'];
+const CH=8,chunks=new Map(),BASE=['#b98b5c','#ad7e53','#80834a','#9e744f','#466f7b','#735033','#dde2e7','#56633f','#a65b3e','#74502f'];
 const tileAt=(x,y)=>tile[clamp(y,0,N-1)*N+clamp(x,0,N-1)];
 function makeChunk(cx,cy){
-  const c=document.createElement('canvas'),S=Math.min(window.DPR||1,1.5),w=CH*TW+96,h=CH*TH+64;c.width=w*S;c.height=h*S;
+  const c=document.createElement('canvas'),S=Math.min((window.DPR||1)*Z,2),w=CH*TW+96,h=CH*TH+64;c.width=w*S;c.height=h*S;
   const main=g,o=iso(cx*CH,cy*CH),ox=o.x-CH*TW/2-48,oy=o.y-32;
   const k=c.getContext('2d');k.setTransform(S,0,0,S,-ox*S,-oy*S);
   paintTiles(k,cx,cy);return{c,x:ox,y:oy,w,h};
@@ -43,7 +43,7 @@ function paintTiles(k,cx,cy){
     if(t===2)for(let i=0;i<6;i++){const q=at(i+11);for(const d of[-3,0,3])L(q.x,q.y,q.x+d,q.y-5-hash(x,y,i)*4,d?'#6f7236':'#b3ac5c',1.2)}
     else if(r<.22){const q=at(20);for(const d of[-5,-2,1,4])L(q.x,q.y,q.x+d,q.y-8+Math.abs(d),'#b08d46',1.3)}
     if(t===2&&r<.3){const q=at(30),col=['#f2e2a0','#d85a3c','#b98ad0','#f4f0e0'][x%4];for(let i=0;i<5;i++){const fx=q.x+hash(x,y,i+80)*20-10,fy=q.y+hash(x,y,i+90)*10-5;L(fx,fy,fx,fy-4,'#5c6a30',1);E(fx,fy-5,2,1.7,col)}}
-    else if(r>.993){const q=at(31);E(q.x,q.y,5,3.5,'#eadfc4');E(q.x-1.5,q.y,1.2,1.2,INK);E(q.x+2,q.y,1.2,1.2,INK);L(q.x-4,q.y-2,q.x-9,q.y-6,'#eadfc4',2);L(q.x+4,q.y-2,q.x+9,q.y-6,'#eadfc4',2)}
+    else if(r>.998){const q=at(31);E(q.x,q.y,5,3.5,'#eadfc4');E(q.x-1.5,q.y,1.2,1.2,INK);E(q.x+2,q.y,1.2,1.2,INK);L(q.x-4,q.y-2,q.x-9,q.y-6,'#eadfc4',2);L(q.x+4,q.y-2,q.x+9,q.y-6,'#eadfc4',2)}
     else if(r>.9){const q=at(32);for(let i=0;i<5;i++){const a=hash(x,y,i+110)*20-10,b=hash(x,y,i+120)*8-4;E(q.x+a,q.y+b+1,4,2,'#3d201055');E(q.x+a,q.y+b,3.5,2.3,'#a27c62');E(q.x+a-1,q.y+b-1,1.6,1,'#cfae92')}}
     else if(r>.87){const q=at(33);L(q.x-10,q.y,q.x-3,q.y+3,'#6b4428',1.2);L(q.x-3,q.y+3,q.x+2,q.y,'#6b4428',1.2);L(q.x+2,q.y,q.x+12,q.y+2,'#6b4428',1.2);L(q.x+2,q.y,q.x+5,q.y-5,'#6b4428',1)}
   }
@@ -202,7 +202,7 @@ function paintBuilding(b){
 const houses=new Map();
 drawBuilding=function(b){
   const A=iso(b.x,b.y),B=iso(b.x+b.w,b.y),C=iso(b.x+b.w,b.y+b.h),D=iso(b.x,b.y+b.h),pl=iso(P.x,P.y),z=b.z;
-  const night=time>18.3||time<6.5,key=b.x+','+b.y+night,S=window.DPR||1;
+  const night=time>18.3||time<6.5,key=b.x+','+b.y+night,S=Math.min((window.DPR||1)*Z,2.5);
   const ox=D.x-50,oy=A.y-z-100,w=B.x-D.x+100,h=C.y-oy+40;
   let c=houses.get(key);
   if(!c){c=document.createElement('canvas');c.width=w*S;c.height=h*S;const main=g;g=c.getContext('2d');g.setTransform(S,0,0,S,-ox*S,-oy*S);try{paintBuilding(b)}finally{g=main}
@@ -354,7 +354,7 @@ const _rdArt=render;render=function(){
       ell(x+26,y+90,7,2.5,'#1c0c0422');line(x-11,y-f,x,y,'#24120a',2.5);line(x,y,x+11,y-f,'#24120a',2.5);ell(x,y+1,3,2,'#24120a')}
   }
   if(night>.3&&weather.a<.3)for(let i=0;i<28;i++){const x=sx(i*173+Math.sin(now*.8+i)*30),y=sy(i*97+Math.cos(now*.6+i*2)*22),k=(Math.sin(now*2.5+i*3)+1)/2*night;ell(x,y,5,5,`rgba(220,255,120,${k*.14})`);ell(x,y,1.4,1.4,`rgba(240,255,160,${k*.9})`)}
-  for(let i=0;i<22;i++)rect(sx(i*211+now*(18+i%5*7)),sy(i*131+Math.sin(now+i)*14),2,2,'#ffe8c040');
+  
   g.restore();
 };
 document.fonts?.load('15px Rye').catch(()=>{});

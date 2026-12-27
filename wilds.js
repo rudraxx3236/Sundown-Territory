@@ -27,7 +27,7 @@ function paintLitter(x0,y0,x1,y1){
       if(pick===0){ell(x,y+2,8,3.4,'#3a1c0c44');shape([x-7,y+2,x-2,y-4,x+2,y-4,x+7,y+2],'#a8703c','#5a3418',.8);ell(x,y-3.4,1.4,.8,'#2a140a');for(let k=0;k<8;k++)ell(x+H(k+3)*26-13,y+H(k+11)*12-4,.7,.6,'#2a100a')}
       else if(pick===1){g.strokeStyle='#8a5a3055';g.lineWidth=1;for(let k=0;k<4;k++){g.beginPath();g.moveTo(x-13+k,y+k*4-8);g.quadraticCurveTo(x-2+k*2,y+k*4-12,x+11+k,y+k*4-8);g.stroke()}}
       else if(pick===2){const a=H(3)*6.28;for(let k=0;k<6;k++){const u=x+Math.cos(a)*k*6,v=y+Math.sin(a)*k*3+(k%2?2:-2);for(const d of[-.6,0,.6])line(u,v,u+Math.cos(a+d)*2.6,v+Math.sin(a+d)*1.6,'#5c361c99',.7)}}
-      else if(pick===3){for(const d of[-1,1])line(x-6,y+d*2,x+6,y-d*2,'#e8dcc0',1.6);for(const d of[-1,1]){ell(x-6,y+d*2,1.3,1.1,'#e8dcc0');ell(x+6,y-d*2,1.3,1.1,'#e8dcc0')}}
+      else if(pick===3){for(let k=0;k<9;k++){const u=x+H(k+3)*30-15,v=y+H(k+13)*15-7,s=.8+H(k+23)*2.2;ell(u+1.2,v+1,s,s*.6,'#2a140860');ell(u,v,s,s*.65,k%3?'#8c6c52':'#b4967a');ell(u-s*.3,v-s*.25,s*.4,s*.25,'#e0c8a877')}}
       else{for(const[dx,dy,s]of[[0,0,1],[6,1,.7],[-5,2,.6]]){ell(x+dx,y+dy,4*s,5*s,'#5c7a44');ell(x+dx-s,y+dy-s,1.4*s,2*s,'#8aa864');for(let k=0;k<5;k++)ell(x+dx+H(k+3)*6*s-3*s,y+dy+H(k+9)*8*s-4*s,.45,.45,'#f4ecc0')}}
     }
   }

@@ -69,7 +69,9 @@ drawMan=function(e,x,y,coat,hat,seated){
     if(her){const sway=Math.sin(e.walk*2)*2*amp;
       shape(hull([...[-5,5].flatMap(f=>[at(f,-6.4,19+bob),at(f,6.4,19+bob)]),...[-9,8].flatMap(f=>[at(f-sway,-10,2),at(f+sway,10,2)])]),dk);
       for(const r of[-6,-2,2,6]){const u=at(5.4,r*.7,18+bob),v=at(7.6+sway*(r>0?1:-1),r*1.3,3);if(k.front>-.2)line(u.x,u.y,v.x,v.y,'#1c0c0455',1)}}
-    shape(hull(box3(6.2,7,13,33,8.5)),c);
+    {shape(hull(box3(7.3,7.4,13,33,8.9)),c);
+      /* light falls from the left, so the coat rounds off into shade on the right */
+      const m=at(0,0,23+bob);g.save();g.clip();g.fillStyle='#1a080438';g.fillRect(m.x+2,m.y-22,20,40);g.fillStyle='#1a080422';g.fillRect(m.x-22,m.y+4,44,14);g.fillStyle='#ffe6b82a';g.fillRect(m.x-7,m.y-22,4,30);g.restore()}
     if(her&&k.front>.15){const q=(r,h)=>{const p=at(6.5,r,h+bob);return[p.x,p.y]};shape([...q(-4,17),...q(4,17),...q(5.5,6),...q(-5.5,6)],hurt?'#eee':'#e6dcc4',null)}
     else if(!her&&k.front>.15&&look===4)for(const r of[-4,4]){const u=at(6.6,r,32+bob),v=at(6.6,r,17+bob);line(u.x,u.y,v.x,v.y,'#3a2210',1.8);ell(v.x,v.y,1.2,1.2,'#d8c080')}
     if(look===1&&!her){const u=at(k.front>0?6.6:-6.6,-6,31+bob),v=at(k.front>0?6.6:-6.6,7,18+bob);line(u.x,u.y,v.x,v.y,'#4a2a14',2);const s=at(0,9,16+bob);blob(s.x,s.y,4,3.8,'#7a5230')}

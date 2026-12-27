@@ -70,6 +70,7 @@ The game always draws at the screen's full sharpness. Make sure hardware acceler
 | `aid.js` | Animal health bars, hit direction, chapter retry, first-time tips and shop door fixes |
 | `pad.js` | Game controller, volume levels, full screen and the completion score |
 | `depth.js` | Sun shadows, ground relief, light and haze |
+| `real.js` | Ground variation, shorelines and detailed rocks and plants |
 | `scenery.js` | Extra ground detail |
 | `home.js` | Main menu artwork and the registry book |
 | `vigor.js` | Townsfolk activities, footprints, night lights and dodge roll |
