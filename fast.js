@@ -103,6 +103,8 @@ function light(c,[l,t,w,h]){
   const q=k.createLinearGradient(l,t,l+w*.55,t+h);
   q.addColorStop(0,'rgba(255,226,165,.38)');q.addColorStop(.45,'rgba(255,226,165,0)');q.addColorStop(1,'rgba(36,14,48,.30)');
   k.fillStyle=q;k.fillRect(l,t,w,h);
+  /* darker toward the foot, where the ground blocks the sky */
+  const f=k.createLinearGradient(0,t+h*.55,0,t+h);f.addColorStop(0,'rgba(30,14,8,0)');f.addColorStop(1,'rgba(30,14,8,.30)');k.fillStyle=f;k.fillRect(l,t,w,h);
   /* a dark rim behind the figure, so it stands out from the ground */
   if(!rimCanvas){rimCanvas=document.createElement('canvas')}
   if(rimCanvas.width<c.width||rimCanvas.height<c.height){rimCanvas.width=Math.max(rimCanvas.width,c.width);rimCanvas.height=Math.max(rimCanvas.height,c.height)}

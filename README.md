@@ -68,6 +68,8 @@ The game always draws at the screen's full sharpness. Make sure hardware acceler
 | `ui.js`, `hud2.js`, `front.js` | Title screen, controls and HUD |
 | `saga.js` | Story mode: scenes, subtitles, portraits, choices and the second act |
 | `aid.js` | Animal health bars, hit direction, chapter retry, first-time tips and shop door fixes |
+| `pad.js` | Game controller, volume levels, full screen and the completion score |
+| `depth.js` | Sun shadows, ground relief, light and haze |
 | `scenery.js` | Extra ground detail |
 | `home.js` | Main menu artwork and the registry book |
 | `vigor.js` | Townsfolk activities, footprints, night lights and dodge roll |

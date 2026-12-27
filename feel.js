@@ -113,7 +113,7 @@ const sample=ms=>new Promise(done=>{let from=0,n=0;const t0=performance.now();(f
 async function speedTest(){
   if(testing)return;testing=true;
   /* the game stays paused, so nothing can hurt you while the card is out of the way */
-  $('modal').style.display='none';toast('Speed test: please wait about 18 seconds');
+  $('modal').style.display='none';toast('Speed test: please wait about 21 seconds');
   const rows=[];
   for(const[name,off]of PARTS){
     const undo=off&&off();
@@ -124,6 +124,6 @@ async function speedTest(){
 }
 const _pauseTest=pause;pause=function(){
   if(testing)return;
-  _pauseTest();const b=document.createElement('button');b.textContent='Speed test (18 seconds)';b.onclick=speedTest;
+  _pauseTest();const b=document.createElement('button');b.textContent='Speed test (21 seconds)';b.onclick=speedTest;
   const first=$('card').querySelector('button');first?first.after(b):$('card').appendChild(b);
 };
