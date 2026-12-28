@@ -91,7 +91,7 @@ function looseShadows(s){
   g.globalAlpha=s.a;
   for(const o of props){
     if(!o||!['cactus','rock','bush','pine'].includes(o.k))continue;const p=iso(o.x,o.y);if(!seen(p))continue;
-    const v=hash(o.x|0,o.y|0)*3|0,k=Math.round(o.s*5)/5;
+    const v=o.tree?hash(o.x|0,o.y|0)*3|0:propV(o),k=Math.round(o.s*5)/5;
     const kind=o.tree||o.k;castShadow(outlineOf(sprite(kind+v,()=>paintPlant(kind,v))),p,s,96*k,120*k,-48*k,-100*k);
   }
   for(const e of EXTRAS){

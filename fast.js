@@ -23,6 +23,7 @@ const SHAPES=new Map();
 function measureOnce(key,c,pad){
   const part=key.split('|');
   if(part[0]==='m'||part[0]==='b')part.splice(part.length-2,1);
+  if(part[0]==='tr')part.splice(2,1);/* one outline serves every wheel position of a car */
   const group=part.join('|');
   let box=SHAPES.get(group);
   if(!box){

@@ -82,4 +82,9 @@ The game always draws at the screen's full sharpness. Make sure hardware acceler
 | `look.js` | Townsfolk who keep their portrait looks, and building paint |
 | `skin.js` | Building shapes with plank, brick, stucco and batten walls, and tiled, tar or slate roofs |
 | `trees.js` | Oak, maple, birch, poplar, willow, juniper, Joshua and dead trees |
+| `roads.js` | Six kinds of road: ruts, cobble, brick, plank, gravel and flagstone |
+| `train.js` | The black, red and gold engine and coaches |
+| `vary.js` | Several looks for rocks, cactus, wagons, lamps, fences and other objects |
+| `interior.js` | Rooms you can walk into behind each door |
+| `river.js` | Rounded banks, glassy water, ducks, fish and lily pads |
 | `fast.js` | Cached drawing, lighting and shadows, and starts the game (load it last) |

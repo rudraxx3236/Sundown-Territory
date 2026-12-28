@@ -128,7 +128,7 @@ function paintPlant(k,v){
   }
 }
 drawProp=function(o){
-  const p=iso(o.x,o.y),s=o.s,v=hash(o.x|0,o.y|0)*3|0;
+  const p=iso(o.x,o.y),s=o.s,v=propV(o);
   if(['cactus','rock','bush','pine'].includes(o.k)){
     shadow(p.x,p.y,(o.k==='pine'?19:15)*s,6*s);
     const near=o.k==='pine'&&o.x+o.y>P.x+P.y&&Math.abs(p.x-iso(P.x,P.y).x)<24&&p.y-iso(P.x,P.y).y<80;

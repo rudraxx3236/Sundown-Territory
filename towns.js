@@ -229,7 +229,7 @@ for(let i=0;i<8;i++)spawnBeast('bison');
 /* ----- drawing ----- */
 ITEMS.push((items,depth,vis)=>{
   for(const s of SCENE)if(vis(s))items.push({k:depth(s),f:()=>{const p=iso(s.x,s.y);
-    if(s.k==='fence'){line(p.x,p.y,p.x,p.y-16,'#5a3a22',4);const q=iso(s.x+1,s.y);line(p.x,p.y-12,q.x,q.y-12,'#8a6440',2.5);line(p.x,p.y-6,q.x,q.y-6,'#8a6440',2.5);return}
+    if(s.k==='fence'){paintFence(s,p);return}
     if(s.k!=='flowers')shadow(p.x,p.y,s.k==='apple'||s.k==='pillar'?24:14,s.k==='apple'||s.k==='pillar'?9:5);
     const sway=s.k==='apple'?Math.sin(now*1.6+s.x)*.012:0;g.save();g.translate(p.x,p.y);g.transform(1,0,sway,1,0,0);g.drawImage(sprite(s.k+s.v,()=>paintScene(s.k,s.v)),-48,-100,96,120);g.restore();
     if(s.n){g.font='11px Rye,serif';g.textAlign='center';g.fillStyle='#3a1c0c';g.fillText(s.n,p.x,p.y-36)}

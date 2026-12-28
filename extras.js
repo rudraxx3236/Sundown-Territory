@@ -288,7 +288,7 @@ function softLight(rgb,r){
 }
 function lightAt(rgb,x,y,r,box=r){g.translate(x,y);g.fillStyle=softLight(rgb,r);g.fillRect(-box,-box,box*2,box*2);g.translate(-x,-y)}
 ITEMS.push((items,depth,vis)=>{
-  for(const d of DECOR)if(vis(d))items.push({k:depth(d),f:()=>drawDecor(d)});
+  for(const d of DECOR)if(vis(d))items.push({k:depth(d),f:()=>{if(d.k==='mill')return drawDecor(d);const p=iso(d.x,d.y);posed('dc|'+d.k,[44,130,88,150],()=>drawDecor({k:d.k,x:0,y:0}),p.x,p.y)}});
   for(const b of beasts)if(vis(b))items.push({k:depth(b),f:()=>drawBeast(b)});
   if(!train.wait)for(const c of cars())if(c.x>-1&&c.x<N+1&&vis(c))items.push({k:c.x+c.y,f:()=>drawCar(c)});
   for(const w of weeds)if(vis(w))items.push({k:w.x+w.y,f:()=>{const p=iso(w.x,w.y),h=Math.abs(Math.sin(w.r))*9;ell(p.x,p.y,7,3,'#0003');g.strokeStyle='#8a6a3a';g.lineWidth=1;g.beginPath();for(let i=0;i<5;i++){const a=w.r+i;g.moveTo(p.x+9*Math.cos(a),p.y-9-h+9*Math.sin(a));g.ellipse(p.x,p.y-9-h,9,4+i,a,0,7)}g.stroke()}});
