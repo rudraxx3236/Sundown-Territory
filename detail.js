@@ -28,6 +28,9 @@ const _paintOld=paintBuilding;paintBuilding=function(b){
   quad(S,0,0,1,z,side,INK,1.2);
   for(let i=0;i<22;i++){const u=i/22;quad(S,u,7,u+1/22,z,shade(side,(H(i,3)-.5)*.16));seg(S,u,7,u,z,shade(side,-.34),1.3);seg(S,u+.008,7,u+.008,z,shade(side,.2),.5);
     for(let j=0;j<2;j++){const q=S(u+.022,9+H(i,j+20)*(z-13));ell(q[0],q[1],.8,.8,'#1c0c04aa')}}
+  /* paint flaking off to the grey wood underneath */
+  if(b.sign!=='BARN')for(const f of[F,S])for(let i=0;i<7;i++){const u=H(i,80)*.86+.03,v=9+H(i,81+(f===S))*(z-22),uw=.03+H(i,83)*.08;
+    shape([...f(u,v),...f(u+uw*.6,v-1.6),...f(u+uw,v+.6),...f(u+uw*.7,v+3.2),...f(u+uw*.2,v+2.6)],f===S?'#6d5c4c':'#9a866c',null);seg(f,u,v+.2,u+uw*.9,v+1,'#3a2a2066',.5)}
   /* weathering and stone footing */
   for(const f of[F,S]){
     for(let i=0;i<34;i++){const q=f(H(i,30),7+H(i,31)**2*13);ell(q[0],q[1],1+H(i,32)*3,.8+H(i,33)*1.8,'#7a4a2a44')}
@@ -181,22 +184,3 @@ ITEMS.push((items,depth,vis)=>{
       shadow(p.x,p.y,30,11);g.drawImage(towerArt.c,p.x-36,p.y-180,72,190)}})}
 });
 
-/* ===== ground clutter: tufts, pebbles and cracks ===== */
-function paintClutter(x0,y0,x1,y1){
-  const step=30;
-  for(let j=Math.floor(y0/step);j<=y1/step;j++)for(let i=Math.floor(x0/step);i<=x1/step;i++){
-    const r=hash(i,j,131);if(r>.62)continue;
-    const px=(i+hash(i,j,132))*step,py=(j+hash(i,j,133))*step,wx=py/TH+px/TW,wy=py/TH-px/TW;
-    if(wx<1||wy<1||wx>N-1||wy>N-1||Math.abs(wy-RAIL-.5)<1)continue;
-    const t=tile[(wy|0)*N+(wx|0)];if(t===3||t===4||t===6)continue;
-    if(r<.22){const col=t===2||t===7?['#4c5e2c','#a8b060']:['#7a6a36','#c8a862'];for(let k=0;k<6;k++)line(px+k-3,py,px+(k-3)*2.1+hash(i,k)*3,py-3-hash(j,k)*6,col[k%2],.9)}
-    else if(r<.44){for(let k=0;k<4;k++){const u=px+hash(i,k,134)*14-7,v=py+hash(j,k,135)*7-3,s=1+hash(i+k,j)*1.8;ell(u+1,v+1,s,s*.6,'#1c0c0455');ell(u,v,s,s*.65,k%2?'#b8a088':'#8a7260')}}
-    else if(r<.54){let u=px,v=py;for(let k=0;k<4;k++){const a=u+4+hash(i,k,136)*6,c=v+hash(j,k,137)*6-3;line(u,v,a,c,'#4a2a1466',.8);if(k===1)line(a,c,a+3,c+4,'#4a2a1455',.6);u=a;v=c}}
-    else for(let k=0;k<7;k++)ell(px+hash(i,k,138)*22-11,py+hash(j,k,139)*11-5,.8,.6,k%2?'#2a160c55':'#f0d8a866');
-  }
-}
-const _bakeD=bakeGround;bakeGround=function(tx,ty){
-  const c=_bakeD(tx,ty),main=g,x0=tx*gSize,y0=ty*gSize;g=c.getContext('2d');g.setTransform(gScale,0,0,gScale,-x0*gScale,-y0*gScale);
-  try{paintClutter(x0,y0,x0+gSize,y0+gSize)}finally{g=main}
-  return c;
-};

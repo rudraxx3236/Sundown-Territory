@@ -47,9 +47,9 @@ const _manFast=drawMan;drawMan=function(e,x,y,coat,hat,seated){
   if(e===P||seated||e.hurt>0||e.alert||(e.kick||0)>now||foes.includes(e))return _manFast(e,x,y,coat,hat,seated);
   gait(e);
   const f=aim(turning(e,e.face)),s=stride(e),look=Math.floor((e._p||0)*7)%6,her=e.name&&WOMEN.test(e.name)?1:0;
-  const key=`m|${coat}|${hat}|${look}|${(e._p||0)>3.5?1:0}|${(e._p||0)<4.5?1:0}|${her}|${e.law?1:0}|${e.kind||''}|${e.story?1:0}|${s<0&&e.act||''}|${s<0&&e.act?e.ap:0}|${s<0||!e.run?0:1}|${f}|${s}`;
+  const key=`m|${e.keep?0:Math.floor((e._p||0)*13)%12}|${coat}|${hat}|${look}|${(e._p||0)>3.5?1:0}|${(e._p||0)<4.5?1:0}|${her}|${e.law?1:0}|${e.kind||''}|${e.story?1:0}|${s<0&&e.act||''}|${s<0&&e.act?e.ap:0}|${s<0||!e.run?0:1}|${f}|${s}`;
   /* breathing is just the picture rising a little */
-  posed(key,BOX_MAN,()=>{const still=now;now=0;try{_manFast(model(f*TURN,s,{_p:e._p||0,name:e.name,law:e.law,kind:e.kind,story:e.story,act:e.act,ap:e.ap,run:s<0?0:e.run}),0,0,coat,hat,false)}finally{now=still}},x,y+(s<0?Math.sin(now*2.2+(e._p||0))*.6:0));
+  posed(key,BOX_MAN,()=>{const still=now;now=0;try{_manFast(model(f*TURN,s,{_p:e._p||0,name:e.name,law:e.law,kind:e.kind,story:e.story,keep:e.keep,act:e.act,ap:e.ap,run:s<0?0:e.run}),0,0,coat,hat,false)}finally{now=still}},x,y+(s<0?Math.sin(now*2.2+(e._p||0))*.6:0));
 };
 
 const _beastFast=beast;beast=function(e,kind,p,col,face,o={}){
@@ -119,7 +119,7 @@ let rimCanvas=null;
 
 /* ===== soft shadows: one blurred disc, stretched to size ===== */
 const SHADE=document.createElement('canvas');SHADE.width=SHADE.height=64;
-{const k=SHADE.getContext('2d'),q=k.createRadialGradient(32,32,6,32,32,32);q.addColorStop(0,'rgba(28,12,4,.42)');q.addColorStop(.6,'rgba(28,12,4,.30)');q.addColorStop(1,'rgba(28,12,4,0)');k.fillStyle=q;k.fillRect(0,0,64,64)}
+{const k=SHADE.getContext('2d'),q=k.createRadialGradient(32,32,6,32,32,32);q.addColorStop(0,'rgba(30,14,22,.46)');q.addColorStop(.35,'rgba(30,14,22,.34)');q.addColorStop(.7,'rgba(30,14,22,.14)');q.addColorStop(1,'rgba(30,14,22,0)');k.fillStyle=q;k.fillRect(0,0,64,64)}
 shadow=function(x,y,rx,ry){
   const s=clamp((time-12)/6,-1,1),a=rx*(1+Math.abs(s)*.6)*1.2,b=ry*1.25;
   wholeImage.call(g,SHADE,x+s*rx*.7-a,y+1-b,a*2,b*2);

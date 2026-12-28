@@ -40,17 +40,18 @@ function horseFigure(e,p,col,face,o){
     if(up&&fore){const kick=Math.sin(now*16+i*3);kf=f+9*up;kh=top-9-up*2+kick*2;hf=f+6*up+kick*4;hh=2+up*(top-14)+kick*3}
     const a=at(f,r,top),mid=at(kf,r,kh),z=at(hf,r,hh),hoof=at(hf+2.5,r,hh-1),cc=r<0?dk:c;
     const sock=(i+((e._p||0)*10|0))%5<2;
-    k.add((a.d+z.d)/2-4,()=>{limb(a.x,a.y,mid.x,mid.y,cc,5.5);limb(mid.x,mid.y,z.x,z.y,cc,3.9);ell(mid.x,mid.y,2.4,2.2,cc);
-      if(sock)line(z.x,z.y,(z.x*2+mid.x)/3,(z.y*2+mid.y)/3,'#efe6d0',3.2);line(z.x-2,z.y,z.x+2,z.y,'#20140c',2);limb(z.x,z.y,hoof.x,hoof.y,'#20140c',4.6)});
+    k.add((a.d+z.d)/2-4,()=>{ /* heavy at the shoulder and thigh, fine below the knee */
+      taper(mid.x,mid.y,2,z.x,z.y,1.35,cc);taper(a.x,a.y,fore?4.6:6,mid.x,mid.y,2.1,cc);ell(mid.x,mid.y,2.3,2.3,cc);
+      line(a.x-1,a.y+2,mid.x-.8,mid.y-1,shade(cc,.2),1);line(mid.x+.3,mid.y+2,z.x+.3,z.y-1,shade(cc,-.3),.8);
+      if(sock)line(z.x,z.y,(z.x*2+mid.x)/3,(z.y*2+mid.y)/3,'#efe6d0',3.2);ell(z.x,z.y,1.9,1.6,sock?'#efe6d0':cc);taper(z.x,z.y+.6,1.5,hoof.x,hoof.y,2.6,'#241810')});
   });
   const cr=Hr+BODY*.28,cf=Hf+BODY*.28,cy=(cr+cf)/2;
   const rear=at(-L*.8,0,cr),mid=at(0,0,cy),chest=at(L*.8,0,cf+1);
   k.add(mid.d+.2,()=>{const w=BODY,w2=BODY*.96;
-    line(rear.x,rear.y,mid.x,mid.y,INK,w+2);line(mid.x,mid.y,chest.x,chest.y,INK,w2+2);line(rear.x,rear.y,mid.x,mid.y,c,w);line(mid.x,mid.y,chest.x,chest.y,c,w2);
+    /* round haunch, a narrower barrel behind the ribs, deep chest; filled twice so no seam shows */
+    for(const edge of[true,false]){taper(rear.x,rear.y,w*.56,mid.x,mid.y+.6,w*.45,c,edge);taper(mid.x,mid.y+.6,w*.45,chest.x,chest.y,w2*.53,c,edge)}
     ell(mid.x,mid.y+w*.22,w*.45,w*.16,hurt?'#eee':shade(col,-.18));
     if(!hurt){hide('horse',col,rear,mid,chest,{body:BODY});
-      /* a round barrel: lit along the back, shaded under the belly */
-      line(rear.x,rear.y+w*.27,chest.x,chest.y+w*.27,'#2a0a0038',w*.34);line(rear.x-1,rear.y-w*.25,chest.x-1,chest.y-w*.25,'#fff0c82c',w*.24);
       const lt=shade(col,.2),sh=shade(col,-.3);
       for(const[a,s]of[[rear,1],[chest,-1]]){ell(a.x-1.5,a.y-w*.17,w*.24,w*.17,lt+'77');g.strokeStyle=sh;g.lineWidth=1.1;g.beginPath();g.arc(a.x+s*1.5,a.y+1,w*.33,s>0?-.9:2,s>0?1.3:4.2);g.stroke()}
       /* seen head-on, the chest divides into two muscles; seen from behind, the quarters do */
@@ -67,8 +68,8 @@ function horseFigure(e,p,col,face,o){
   const nx=(q.neck[0]-11)*m+11,ny=(q.neck[1]-19)*m+19;
   const headF=L+nx+graze*3-up*5,headH=cf+ny*(1-graze*1.6)+nod+up*5;
   const nb=at(L*.85,0,cf+BODY*.18),ne=at(headF,shake,headH),tip=at(headF+13-up*3,shake*1.5,headH-4.5-graze*6-(q===GAITS.gallop?-2*m:0));
-  k.bone(nb,ne,c,10,.3);
-  k.add((ne.d+tip.d)/2+.6,()=>{limb(ne.x,ne.y,tip.x,tip.y,c,7.4);blob(ne.x,ne.y,5,5,c,null);blob(tip.x,tip.y,2.4,2.4,dk,null);ell(tip.x+1,tip.y-.5,.9,.9,INK);
+  k.add((nb.d+ne.d)/2+.3,()=>{taper(nb.x,nb.y+1,6.8,ne.x,ne.y,3.7,c);if(!hurt)line(nb.x+1,nb.y+5,ne.x+1,ne.y+3,shade(col,-.24),1.2)});
+  k.add((ne.d+tip.d)/2+.6,()=>{taper(ne.x,ne.y,4.9,tip.x,tip.y,2.7,c);ell(ne.x+(tip.x-ne.x)*.18,ne.y+(tip.y-ne.y)*.18+1.4,3.4,3.2,c);ell(tip.x,tip.y,2.4,2.3,dk);ell(tip.x+1,tip.y-.5,.9,.9,INK);
     if(!hurt){line(ne.x,ne.y-2.6,tip.x,tip.y-1.6,shade(col,.22),1.2);line(ne.x+.5,ne.y+3,(ne.x+tip.x*2)/3,(ne.y+tip.y*2)/3+2.6,shade(col,-.3),1.1);
       ell(tip.x-1.2,tip.y+.4,.7,.9,'#1c0c04');line(tip.x-2,tip.y+2,tip.x+1,tip.y+1.6,'#1c0c0477',.8);
       for(let i=-1;i<=1;i++)line(ne.x+i*1.4,ne.y-4.4,ne.x+i*2+(tip.x-ne.x)*.22,ne.y-1+(tip.y-ne.y)*.22,mane,1.2)}
@@ -101,3 +102,7 @@ const _beastH=beast;beast=function(e,kind,p,col,face,o={}){
   horseFigure(e,p,col,face,o);
 };
 const _rearH=rear;rear=function(){const f=P.face;_rearH();if(P.face!==f)horse._rearT=now};
+
+/* inked look for people and horses: flat colour and dark outlines */
+const _manInk=drawMan;drawMan=function(e,x,y,coat,hat,seated){FLAT++;try{_manInk(e,x,y,coat,hat,seated)}finally{FLAT--}};
+const _beastInk=beast;beast=function(e,kind,p,col,face,o={}){if(kind!=='horse')return _beastInk(e,kind,p,col,face,o);FLAT++;try{_beastInk(e,kind,p,col,face,o)}finally{FLAT--}};

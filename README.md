@@ -69,7 +69,7 @@ The game always draws at the screen's full sharpness. Make sure hardware acceler
 | `saga.js` | Story mode: scenes, subtitles, portraits, choices and the second act |
 | `aid.js` | Animal health bars, hit direction, chapter retry, first-time tips and shop door fixes |
 | `pad.js` | Game controller, volume levels, full screen and the completion score |
-| `depth.js` | Sun shadows, ground relief, light and haze |
+| `depth.js` | Soft sun shadows, ground relief and warm light |
 | `real.js` | Ground variation, shorelines and detailed rocks and plants |
 | `scenery.js` | Extra ground detail |
 | `home.js` | Main menu artwork and the registry book |
@@ -79,4 +79,7 @@ The game always draws at the screen's full sharpness. Make sure hardware acceler
 | `feel.js` | Hit feedback, map markers, ambient sound, auto-pause and the speed line |
 | `nav.js` | How people and animals get around obstacles |
 | `escape.js` | Escaping the law: line of sight, hiding, losing hounds and giving yourself up |
+| `look.js` | Townsfolk who keep their portrait looks, and building paint |
+| `skin.js` | Building shapes with plank, brick, stucco and batten walls, and tiled, tar or slate roofs |
+| `trees.js` | Oak, maple, birch, poplar, willow, juniper, Joshua and dead trees |
 | `fast.js` | Cached drawing, lighting and shadows, and starts the game (load it last) |

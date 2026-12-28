@@ -44,11 +44,17 @@ const WOMEN=/^(Birdie|Dora|Fern|Ida|Kate|Mabel|Opal|Pearl|Sadie|Sadie Mae|Una|Wi
 drawMan=function(e,x,y,coat,hat,seated){
   if(e===P){coat=COATS[P.coat][1];hat=HATS[P.hatc][1]}
   const amp=seated?0:gait(e),run=e===P?(e.run||0):e.run?1:e.alert?.4:0,breath=Math.sin(now*2.2+(e._p||0))*.7*(1-amp),bob=seated?0:Math.abs(Math.cos(e.walk))*(2.2+1.8*run)*amp-breath;
-  const k=rig(e,x,y,e.face);let at=k.at;const hurt=e.hurt>0,c=hurt?'#ffffff':coat,dk=hurt?'#ddd':shade(coat,-.28),skin=hurt?'#fff':'#dca878',hh=hurt?'#fff':hat;
+  const k=rig(e,x,y,e.face);let at=k.at;const hurt=e.hurt>0,c=hurt?'#ffffff':coat,dk=hurt?'#ddd':shade(coat,-.28),hh=hurt?'#fff':hat;
   const kick=Math.max(0,(e.kick||0)-now)*40,armed=e===P||(foes.includes(e)&&e.alert);
   if(!seated&&!e.tumble)shadow(x,y,11,5);
   const her=e!==P&&e.name&&WOMEN.test(e.name)&&!seated,look=Math.floor((e._p||0)*7)%6;
-  for(const[side,ph,col]of[[-1,0,'#33384a'],[1,Math.PI,'#434a60']]){
+  /* townsfolk differ in skin, trousers and hat; you, the law and story people keep theirs */
+  const v=e===P||e.story||e.law||e.keep?0:Math.floor((e._p||0)*13)%12,
+    tone=hurt?'#fff':['#dca878','#dca878','#c48a5c','#a06a44','#e8b890','#7c4e32'][v%6],
+    legs=[['#33384a','#434a60'],['#4a3624','#5e4630'],['#2e2a28','#403a36'],['#6e5a3e','#86704e'],['#4a4c50','#5e6166'],['#3c4430','#50593e']][v%6===0?0:(v+2)%6],
+    lid=her?0:[0,0,1,0,2,0,3,0,1,0,2,0][v];
+  const skin=tone;
+  for(const[side,ph,col]of[[-1,0,legs[0]],[1,Math.PI,legs[1]]]){
     let hip,knee,foot,toe;
     if(e.tumble){hip=at(-1,side*4,15);knee=at(9,side*5,23);foot=at(3,side*5,10);toe=at(8,side*5,9)}
     else if(seated){hip=at(0,side*4,15);knee=at(7,side*11,8);foot=at(5,side*12,-6);toe=at(10,side*12,-7)}
@@ -66,14 +72,14 @@ drawMan=function(e,x,y,coat,hat,seated){
     at=(f,r,h)=>{const u=clamp((h-15)/24,0,1.25);return low(f+lean*u,r+sway*u,h)}}
   const box3=(df,w,h0,h1,w1)=>[-df,df].flatMap(f=>[at(f,-w,h0+bob),at(f,w,h0+bob),at(f,-w1,h1+bob),at(f,w1,h1+bob)]);
   k.add(0,()=>{
-    if((e._p||0)>3.5&&!seated){const sway=Math.sin(e.walk)*2*amp;soft(hull([-5.6,5.6].flatMap(f=>[at(f,-7.4,17+bob),at(f,7.4,17+bob),at(f-1-sway,-8.4,5+bob),at(f-1-sway,8.4,5+bob)])),dk)}
+    if((e._p||0)>3.5&&!seated){const sway=Math.sin(e.walk)*2*amp;shape(hull([-5.6,5.6].flatMap(f=>[at(f,-7.4,17+bob),at(f,7.4,17+bob),at(f-1-sway,-8.4,5+bob),at(f-1-sway,8.4,5+bob)])),dk)}
     if(her){const sway=Math.sin(e.walk*2)*2*amp;
-      soft(hull([...[-5,5].flatMap(f=>[at(f,-6.4,19+bob),at(f,6.4,19+bob)]),...[-9,8].flatMap(f=>[at(f-sway,-10,2),at(f+sway,10,2)])]),dk);
+      shape(hull([...[-5,5].flatMap(f=>[at(f,-6.4,19+bob),at(f,6.4,19+bob)]),...[-9,8].flatMap(f=>[at(f-sway,-10,2),at(f+sway,10,2)])]),dk);
       for(const r of[-6,-2,2,6]){const u=at(5.4,r*.7,18+bob),v=at(7.6+sway*(r>0?1:-1),r*1.3,3);if(k.front>-.2)line(u.x,u.y,v.x,v.y,'#1c0c0455',1)}}
     {const tier=(df,w,h)=>[-df,df].flatMap(q=>[at(q,-w,h+bob),at(q,w,h+bob)]);
-      soft(hull([...tier(7.3,7.6,13),...tier(6.2,7.2,19),...tier(8,9.3,28),...tier(6.4,8.6,32.5),...tier(3.8,5.6,35)]),c);
+      shape(hull([...tier(7.3,7.6,13),...tier(6.2,7.2,19),...tier(8,9.3,28),...tier(6.4,8.6,32.5),...tier(3.8,5.6,35)]),c);
       /* light falls from the left, so the coat rounds off into shade on the right */
-      const m=at(0,0,23+bob);g.save();g.clip();g.fillStyle='#1a080422';g.fillRect(m.x-22,m.y+5,44,14);g.restore()}
+      const m=at(0,0,23+bob);g.save();g.clip();g.fillStyle='#1a080438';g.fillRect(m.x+2,m.y-22,20,40);g.fillStyle='#1a080422';g.fillRect(m.x-22,m.y+4,44,14);g.fillStyle='#ffe6b82a';g.fillRect(m.x-7,m.y-22,4,30);g.restore()}
     if(her&&k.front>.15){const q=(r,h)=>{const p=at(6.5,r,h+bob);return[p.x,p.y]};shape([...q(-4,17),...q(4,17),...q(5.5,6),...q(-5.5,6)],hurt?'#eee':'#e6dcc4',null)}
     else if(!her&&k.front>.15&&look===4)for(const r of[-4,4]){const u=at(6.6,r,32+bob),v=at(6.6,r,17+bob);line(u.x,u.y,v.x,v.y,'#3a2210',1.8);ell(v.x,v.y,1.2,1.2,'#d8c080')}
     if(look===1&&!her){const u=at(k.front>0?6.6:-6.6,-6,31+bob),v=at(k.front>0?6.6:-6.6,7,18+bob);line(u.x,u.y,v.x,v.y,'#4a2a14',2);const s=at(0,9,16+bob);blob(s.x,s.y,4,3.8,'#7a5230')}
@@ -105,7 +111,7 @@ drawMan=function(e,x,y,coat,hat,seated){
       if(her&&front)for(let i=-4;i<=4;i+=2){const p=at(7,i,15+bob);ell(p.x,p.y,.7,.7,'#f4ead4')}
     }
     const wind=seated&&e===P?clamp(((horse._spd||0)-3)/5,0,1):amp;
-    if(wind>.2){const fl=Math.sin(now*14+(e._p||0))*2,a=at(-4,-6,19+bob),b=at(-4,6,19+bob),d=at(-11-wind*(4+6*run),0,9+fl+run*5+(seated?wind*7:0));soft([a.x,a.y,b.x,b.y,d.x,d.y],dk)}
+    if(wind>.2){const fl=Math.sin(now*14+(e._p||0))*2,a=at(-4,-6,19+bob),b=at(-4,6,19+bob),d=at(-11-wind*(4+6*run),0,9+fl+run*5+(seated?wind*7:0));shape([a.x,a.y,b.x,b.y,d.x,d.y],dk)}
   });
   const act=amp<.2&&!seated?e.act:'',ap=e.ap||0;
   const raise=e===P?(e.raise||0):1,loading=e===P&&e.reload>0;
@@ -135,7 +141,7 @@ drawMan=function(e,x,y,coat,hat,seated){
   const turn=act==='look'?Math.sin(ap/8*6.283)*.75:0,tc=Math.cos(turn),ts=Math.sin(turn),body=at;
   const faceAt=turn?(f,r,h)=>body(f*tc-r*ts,f*ts+r*tc,h):body;
   k.add(.6,()=>{const at=faceAt;
-    if(!hurt){const n0=body(0,0,32.5+bob),n1=body(0,0,36+bob);line(n0.x,n0.y,n1.x,n1.y,'#b8805a',4.4)}
+    if(!hurt){const n0=body(0,0,32.5+bob),n1=body(0,0,36+bob);line(n0.x,n0.y,n1.x,n1.y,shade(skin,-.16),4.4)}
     if(her&&(look===1||look===3)){const b=body(-6,3,36+bob);if(b.d<head.d){const s=b.x<head.x?-1:1,hair=['#4a2814','#1e120a','#a86a30','#7a4a20','#c8a060','#8a8078'][look];for(let i=0;i<4;i++)blob(head.x+s*(5.6+i*.2),head.y+1+i*3.2,2.1-i*.25,2-i*.2,hair)}}
     blob(head.x,head.y,6,6.5,skin);
     if(!hurt){ /* a shaded cheek and jaw on the side away from the light */
@@ -143,10 +149,10 @@ drawMan=function(e,x,y,coat,hat,seated){
     const nose=at(6.2,0,37.5+bob),masked=e.kind==='bomber'||(e.story&&e.kind==='pistol');
     if(k.front<-.3){const p=at(-1.5,0,38+bob);blob(p.x,p.y,5.6,5,'#3a2212',null)}
     else{
-      for(const r of[-2.4,2.4]){const p=at(5,r,38.6+bob);if(p.d>head.d){ell(p.x,p.y,1.4,1.2,'#f4ead8');ell(p.x+.25,p.y+.1,.8,1,'#2a1408');line(p.x-1.8,p.y-2,p.x+1.6,p.y-2.3,her?'#6a3a1e':'#3a2212',.9)}}
+      for(const r of[-2.4,2.4]){const p=at(5,r,38.6+bob);if(p.d>head.d){ell(p.x,p.y,1.7,1.5,'#f4ead8');ell(p.x+.3,p.y+.1,.9,1.1,INK);line(p.x-1.8,p.y-2,p.x+1.6,p.y-2.3,her?'#6a3a1e':'#3a2212',.9)}}
       if(nose.d>head.d-3){
         if(masked){const a=at(4,-5,38+bob),b=at(5.5,0,38.5+bob),d=at(4,5,38+bob),t=at(5,0,31+bob);shape([a.x,a.y,b.x,b.y,d.x,d.y,t.x,t.y],'#7a1c14')}
-        else{blob(nose.x,nose.y,1.6,1.6,shade('#dca878',-.12),null);ell(nose.x-.5,nose.y-.5,.6,.6,'#ffe8cc');if(foes.includes(e)||(e._p||0)<4.5){const a=at(5.5,-3,36.5+bob),b=at(5.5,3,36.5+bob);if(!her){line(a.x,a.y,b.x,b.y,'#3a2212',1.6);if(look>=4){const t=at(5,0,30.5+bob);shape([a.x,a.y+1,b.x,b.y+1,t.x,t.y],look===5?'#b8aca0':'#5a3418',null)}}}
+        else{blob(nose.x,nose.y,1.6,1.6,shade(skin,-.12),null);ell(nose.x-.5,nose.y-.5,.6,.6,'#ffe8cc');if(foes.includes(e)||(e._p||0)<4.5){const a=at(5.5,-3,36.5+bob),b=at(5.5,3,36.5+bob);if(!her){line(a.x,a.y,b.x,b.y,'#3a2212',1.6);if(look>=4){const t=at(5,0,30.5+bob);shape([a.x,a.y+1,b.x,b.y+1,t.x,t.y],look===5?'#b8aca0':'#5a3418',null)}}}
         const m1=at(6,-1.6,34.6+bob),m2=at(6,1.6,34.6+bob);if(!masked){line(m1.x,m1.y,m2.x,m2.y,her?'#a83a30':'#8a4a34',1);const m3=at(6,0,33.4+bob);ell(m3.x,m3.y,1.1,.5,her?'#e0706088':'#f4c8a088')}}}
     }
     if(k.front>.2){
@@ -166,14 +172,22 @@ drawMan=function(e,x,y,coat,hat,seated){
       for(let i=0;i<5;i++)ell(hx+5+Math.cos(i*1.26)*2.2,hy-9+Math.sin(i*1.26)*1.8,1,.9,'#f4c0c8');ell(hx+5,hy-9,.9,.9,'#f0d040');
       if((look===1||look===3)&&at(-6,3,36+bob).d>=head.d){const b=at(-6,3,36+bob);for(let i=0;i<4;i++)blob(b.x+i*.3,b.y+i*3.2,2.1-i*.25,2-i*.2,hair)}
       return}
+    if(lid){
+      if(lid===1){ /* bowler */
+        blob(hx,hy-5.4,9.4,2.8,hh);shape([hx-6,hy-5.5,hx-6,hy-9.5,hx-3.6,hy-13,hx,hy-14,hx+3.6,hy-13,hx+6,hy-9.5,hx+6,hy-5.5],hh);line(hx-6,hy-7.4,hx+6,hy-7.4,shade(hat,-.45),1.8)}
+      else if(lid===2){ /* flat cap, peak towards the way they face */
+        const n=at(9,0,44+bob),s=clamp(n.x-hx,-7,7);blob(hx+s*.8,hy-4.6,6,1.9,shade(hat,-.2));shape([hx-6.8,hy-4.4,hx-6.6,hy-8,hx-2,hy-10.6,hx+4,hy-10,hx+6.8,hy-7,hx+6.8,hy-4.4],hh);line(hx-5,hy-6,hx+5,hy-6.4,shade(hat,.28),.8)}
+      else{ /* wide straw hat */
+        const st='#d2ae62';blob(hx,hy-5,15.5,4.8,st);shape([hx-6.4,hy-5.4,hx-5.4,hy-11.4,hx,hy-12.6,hx+5.4,hy-11.4,hx+6.4,hy-5.4],st);line(hx-6,hy-7.2,hx+6,hy-7.2,'#7a3a22',2);for(let i=-12;i<=12;i+=4)line(hx+i,hy-3.6,hx+i*.8,hy-2,'#9a7a3a',.7)}
+    }else{
     const style=e===P||e.law?0:look%3;
-    if(style===1){blob(hx,hy-5,10,3.2,hh);soft([hx-6,hy-4,hx-6,hy-11,hx-3.5,hy-15,hx+3.5,hy-15,hx+6,hy-11,hx+6,hy-4],hh)}
-    else if(style===2){blob(hx,hy-5,15,4.6,hh);soft([hx-7.5,hy-4,hx-5,hy-15,hx,hy-20,hx+5,hy-15,hx+7.5,hy-4],hh);line(hx-12,hy-5,hx+12,hy-5,shade(hat,.3),.8)}
-    else{blob(hx,hy-5,13,4.2,hh);soft([hx-7.4,hy-4,hx-6.6,hy-14,hx-2.6,hy-16.6,hx,hy-12.4,hx+2.6,hy-16.6,hx+6.6,hy-14,hx+7.4,hy-4],hh)}
-    if(!hurt){const br=style===2?15:style===1?10:13;g.strokeStyle=shade(hat,.3)+'66';g.lineWidth=1;g.beginPath();g.ellipse(hx,hy-5,br-1.6,style===2?3.4:2.9,0,.15,3);g.stroke();line(hx-4.6,hy-11.5,hx-3.6,hy-8.6,shade(hat,.24)+'55',1.5);line(hx+4.4,hy-11.5,hx+4,hy-8.6,shade(hat,-.3)+'aa',1.6)}
-    shape([hx-7,hy-8,hx+7,hy-8,hx+7,hy-5.5,hx-7,hy-5.5],'#241008',null);line(hx-4,hy-12,hx-5,hy-9,shade(hat,.35),1.5);ell(hx+4,hy-6.6,1.2,1.2,'#e8c060');for(const u of[-4,-1,1.5])ell(hx+u,hy-6.6,.5,.5,'#c8a060');
+    if(style===1){blob(hx,hy-5,10,3.2,hh);shape([hx-6,hy-5,hx-5.5,hy-11,hx-3,hy-13.5,hx+3,hy-13.5,hx+5.5,hy-11,hx+6,hy-5],hh)}
+    else if(style===2){blob(hx,hy-5,15,4.6,hh);shape([hx-7,hy-5,hx-4,hy-16,hx,hy-18,hx+4,hy-16,hx+7,hy-5],hh);line(hx-12,hy-5,hx+12,hy-5,shade(hat,.3),.8)}
+    else{blob(hx,hy-5,13,4.2,hh);shape([hx-7,hy-5,hx-6,hy-13,hx-2,hy-15,hx,hy-13,hx+2,hy-15,hx+6,hy-13,hx+7,hy-5],hh)}
+    if(!hurt){const br=style===2?15:style===1?10:13;g.strokeStyle=shade(hat,.3)+'66';g.lineWidth=1;g.beginPath();g.ellipse(hx,hy-5,br-1.6,style===2?3.4:2.9,0,.15,3);g.stroke();line(hx-4.6,hy-11.5,hx-3.6,hy-8.6,shade(hat,.24)+'77',1.6);line(hx+4.4,hy-11.5,hx+4,hy-8.6,shade(hat,-.3)+'aa',1.6)}
+    shape([hx-7,hy-8,hx+7,hy-8,hx+7,hy-5.5,hx-7,hy-5.5],'#241008',null);line(hx-4,hy-12,hx-5,hy-9,shade(hat,.35),1.5);ell(hx+4,hy-6.6,1.2,1.2,'#e8c060');for(const u of[-4,-1,1.5])ell(hx+u,hy-6.6,.5,.5,'#c8a060');}
     if(look===4||e===P){g.strokeStyle='#f4ecd8';g.lineWidth=1.6;g.beginPath();g.moveTo(hx+5,hy-7);g.quadraticCurveTo(hx+9,hy-14,hx+8,hy-18);g.stroke();line(hx+8,hy-18,hx+8.6,hy-14,'#a8321e',1.4)}
-    if(look===3)line(hx-6,hy-4.5,hx+6,hy-4.5,shade(hat,-.35),.8);line(hx-10,hy-4.6,hx-4,hy-2.8,shade(hat,.3)+'66',.8);
+    if(look===3)line(hx-6,hy-4.5,hx+6,hy-4.5,shade(hat,-.35),.8);line(hx-11,hy-5,hx-3,hy-2.6,shade(hat,.3),.9);
   });
   k.draw();
 };
@@ -210,21 +224,21 @@ function beast(e,kind,p,col,face,o={}){
   for(const[f,r,off,cc]of[[-L,-q.wid,.9,dk],[-L,q.wid,4,dk],[L,-q.wid,0,c],[L,q.wid,3.1,c]]){
     const step=Math.sin(ph+off)*q.leg*.45*m,lift=Math.max(0,Math.cos(ph+off))*q.leg*.3*m;
     const a=at(f,r,H),mid=at(f+step*.5+(f<0?-2:2),r,H*.5+lift*.6),z=at(f+step,r,2+lift),hoof=at(f+step+2.5,r,1+lift);
-    k.add((a.d+z.d)/2-4,()=>{limb(a.x,a.y,mid.x,mid.y,cc,q.lw);limb(mid.x,mid.y,z.x,z.y,cc,q.lw*.75);if(kind==='deer'||kind==='cow'||kind==='dog')line(z.x,z.y,(z.x+mid.x)/2,(z.y+mid.y)/2,'#efe4cc',q.lw*.6);limb(z.x,z.y,hoof.x,hoof.y,'#20140c',q.lw*.8);
+    k.add((a.d+z.d)/2-4,()=>{taper(mid.x,mid.y,q.lw*.38,z.x,z.y,q.lw*.28,cc);taper(a.x,a.y,q.lw*(f>0?.82:1),mid.x,mid.y,q.lw*.4,cc);if(kind==='deer'||kind==='cow'||kind==='dog')line(z.x,z.y,(z.x+mid.x)/2,(z.y+mid.y)/2,'#efe4cc',q.lw*.6);limb(z.x,z.y,hoof.x,hoof.y,'#20140c',q.lw*.8);
       if(kind==='bear'||kind==='wolf'||kind==='dog'||kind==='gator')for(const d of[-1.2,0,1.2])line(hoof.x+d,hoof.y+.6,hoof.x+d+.8,hoof.y+2.2,'#e8dcc0',.6);
       else if(kind==='horse'&&off>2)line(z.x,z.y,(z.x*2+mid.x)/3,(z.y*2+mid.y)/3,'#f0e8d8',q.lw*.7)});
   }
   const cy=H+q.body*.28,rear=at(-L*.8,0,cy),mid=at(0,0,cy),chest=at(L*.8,0,cy+1);
   k.add(mid.d+.2,()=>{const w=q.body,w2=q.body*(q.hump?1.25:.96);
-    line(rear.x,rear.y,mid.x,mid.y,INK,w+2);line(mid.x,mid.y,chest.x,chest.y,INK,w2+2);line(rear.x,rear.y,mid.x,mid.y,c,w);line(mid.x,mid.y,chest.x,chest.y,c,w2);ell(mid.x,mid.y+q.body*.22,q.body*.45,q.body*.16,hurt?'#eee':shade(col,-.18));
+    for(const edge of[true,false]){taper(rear.x,rear.y,w*.54,mid.x,mid.y+.4,w*.46,c,edge);taper(mid.x,mid.y+.4,w*.46,chest.x,chest.y,w2*.52,c,edge)}ell(mid.x,mid.y+q.body*.22,q.body*.45,q.body*.16,hurt?'#eee':shade(col,-.18));
     if(!hurt)hide(kind,col,rear,mid,chest,q)});
   if(q.hump){const h=at(L*.55,0,cy+9);k.add(h.d+.5,()=>{blob(h.x,h.y,14,13,hurt?'#fff':'#4a2e1a');for(let i=0;i<14;i++)line(h.x-10+hash(i,2)*20,h.y-8+hash(i,3)*16,h.x-11+hash(i,2)*20,h.y-3+hash(i,3)*16,'#7a5232',1.3)})}
   if(o.saddle){const S=q.body*.52,pts=r=>[at(-7,r,cy-2),at(7,r,cy-2),at(-7,r*.5,cy+S),at(7,r*.5,cy+S)];
     k.add(mid.d+1,()=>{shape(hull([...pts(-S),...pts(S)]),'#a8321e');shape(hull([at(-6,-4,cy+S+1),at(5,-4,cy+S+1),at(6,4,cy+S+3),at(-6,4,cy+S+1),at(8,0,cy+S+5),at(-8,0,cy+S+4)]),'#5a2e16')})}
   if(o.spots)for(const[f,r]of[[-7,6],[5,-6],[-2,-7],[8,5]]){const s=at(f,r,cy+4);if(s.d>mid.d)k.add(mid.d+.9,()=>ell(s.x,s.y,5,4,o.spots))}
   const graze=o.graze||0,nb=at(L*.85,0,cy+q.body*.18),ne=at(L+q.neck[0]+graze*3,0,cy+q.neck[1]*(1-graze*1.6)+Math.sin(ph)*1.5*m),tip=at(L+q.neck[0]+q.head,0,ne.y?cy+q.neck[1]*(1-graze*1.6)-q.head*.35-graze*6:cy);
-  k.bone(nb,ne,c,q.hr+1,.3);
-  k.add((ne.d+tip.d)/2+.6,()=>{limb(ne.x,ne.y,tip.x,tip.y,o.headCol&&!hurt?o.headCol:c,q.hr*.82);blob(ne.x,ne.y,q.hr*.55,q.hr*.55,o.headCol&&!hurt?o.headCol:c,null);blob(tip.x,tip.y,q.hr*.26,q.hr*.26,dk,null);ell(tip.x+1,tip.y-.6,q.hr*.09,q.hr*.09,INK);
+  k.add((nb.d+ne.d)/2+.3,()=>taper(nb.x,nb.y,(q.hr+1)*.66,ne.x,ne.y,q.hr*.42,c));
+  k.add((ne.d+tip.d)/2+.6,()=>{taper(ne.x,ne.y,q.hr*.52,tip.x,tip.y,q.hr*.3,o.headCol&&!hurt?o.headCol:c);blob(ne.x,ne.y,q.hr*.55,q.hr*.55,o.headCol&&!hurt?o.headCol:c,null);blob(tip.x,tip.y,q.hr*.26,q.hr*.26,dk,null);ell(tip.x+1,tip.y-.6,q.hr*.09,q.hr*.09,INK);
     line((ne.x+tip.x)/2,(ne.y+tip.y)/2+q.hr*.2,tip.x,tip.y+q.hr*.2,'#20100866',.9);
     if(kind==='bison')for(let i=0;i<6;i++)line(ne.x-6+i*2.4,ne.y+4,ne.x-7+i*2.6,ne.y+12+hash(i,4)*4,'#2a1a10',1.8);
     if(kind==='horse'){const mx=(ne.x+tip.x)/2,my=(ne.y+tip.y)/2;

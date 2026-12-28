@@ -6,7 +6,7 @@
 function paintLitter(x0,y0,x1,y1){
   const sx=52,sy=38;
   for(let j=Math.floor(y0/sy)-1;j<=y1/sy;j++)for(let i=Math.floor(x0/sx)-1;i<=x1/sx;i++){
-    const r=hash(i,j,331);if(r>.42)continue;
+    const r=hash(i,j,331);if(r>.13)continue;
     const H=n=>hash(i*7+n,j,332),x=(i+H(0))*sx,y=(j+H(1))*sy,wx=y/TH+x/TW,wy=y/TH-x/TW;
     if(wx<1||wy<1||wx>N-1||wy>N-1||Math.abs(wy-RAIL-.5)<1.2)continue;
     const at=(wy|0)*N+(wx|0),t=tile[at];if(t===4||t===5||solid[at]===2)continue;
@@ -147,7 +147,8 @@ const _rdWild=render;render=function(){
   const hw=W/Z/2,hh=H/Z/2,u=(now%46)/14;
   if(u<1){const x=-hw-90+u*(hw*2+240),y=-hh*.55+Math.sin(u*3)*20;
     for(let i=0;i<7;i++){const r=Math.ceil(i/2),side=i%2?1:-1,gx=x-r*17,gy=y+side*r*10,w=Math.sin(now*7+i)*6;
-      ell(gx+22,gy+84,6,2,'#1c0c041c');line(gx-2,gy-w,gx,gy,'#3a2c24',2.2);line(gx-2,gy+w*.5,gx,gy,'#3a2c24',2.2);line(gx-5,gy,gx+5,gy,'#6a5a48',3);line(gx+4,gy,gx+9,gy-1,'#2a2018',1.8);ell(gx+9,gy-1,1.7,1.5,'#2a2018')}}
+      ell(gx+22,gy+84,6,2,'#1c0c041c');for(const s of[-1,1]){const tx=gx-6,ty=gy+s*13-w;g.beginPath();g.moveTo(gx+4,gy);g.quadraticCurveTo(gx+2,gy+s*8-w,tx,ty);g.quadraticCurveTo(gx-4,gy+s*5-w*.4,gx-4,gy);g.closePath();g.fillStyle=s<0?'#8a7660':'#6e5c4a';g.fill();g.strokeStyle='#3a2a1e';g.lineWidth=.8;g.stroke()}
+      shape([gx-6,gy,gx-11,gy-2.6,gx-10,gy+2.6],'#4a3a2e',null);blob(gx,gy,7,3,'#a8957a');line(gx+5,gy,gx+10,gy-1,'#2a2018',2.4);ell(gx+10.6,gy-1,2.1,1.8,'#2a2018');ell(gx+10,gy-.2,1,.7,'#f4ecd8');line(gx+12,gy-1,gx+14.4,gy-.6,'#d8a030',1.2)}}
   const a=now*.28,hx=Math.cos(a)*hw*.45+hw*.18,hy=Math.sin(a*1.3)*hh*.3-hh*.3,t=Math.sin(now*1.4)*3;
   ell(hx+30,hy+110,9,3,'#1c0c041c');
   for(const s of[-1,1]){shape([hx,hy-2,hx+s*13,hy-7-t,hx+s*27,hy-5-t*1.6,hx+s*22,hy-1-t,hx+s*24,hy+2-t,hx+s*16,hy+1-t,hx,hy+3],'#6a4428',INK,.8);line(hx+s*3,hy-1,hx+s*19,hy-4-t,'#a87c50',1)}

@@ -21,13 +21,16 @@ function buildingShadows({dx,dy,a}){
   for(const b of buildings){
     const A=iso(b.x,b.y),B=iso(b.x+b.w,b.y),C=iso(b.x+b.w,b.y+b.h),D=iso(b.x,b.y+b.h),z=b.z+14;
     if(D.x>cam.x+hw||B.x+z*dx<cam.x-hw||A.y>cam.y+hh||C.y+z*dy<cam.y-hh)continue;
-    near.push({B,C,D,pts:shadowOutline([A,B,C,D].flatMap(p=>[[p.x,p.y],[p.x+z*dx,p.y+z*dy]]))});
+    near.push({B,C,D,pts:[.9,1,1.09].map(r=>shadowOutline([A,B,C,D].flatMap(p=>[[p.x,p.y],[p.x+z*r*dx,p.y+z*r*dy]])))});
   }
   if(!near.length)return;
   /* all in one fill, so two shadows that overlap are not twice as dark */
-  g.fillStyle=`rgba(40,18,36,${a})`;g.beginPath();
-  for(const{pts}of near){pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath()}
-  g.fill();
+  /* three fills of growing length, so the far edge fades out instead of ending in a hard line */
+  g.fillStyle=`rgba(34,20,52,${a*.38})`;
+  for(let n=0;n<3;n++){g.beginPath();
+    for(const{pts}of near){pts[n].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath()}
+    g.fill();
+  }
   /* the dim line along the foot of the walls */
   g.lineJoin='round';g.lineCap='round';
   for(const[width,alpha]of[[22,.10],[11,.16],[4,.24]]){
@@ -43,7 +46,7 @@ function outlineOf(src){
   let c=flat.get(src);
   if(!c){
     c=document.createElement('canvas');c.width=src.width;c.height=src.height;
-    const k=c.getContext('2d');k.drawImage(src,0,0,c.width,c.height);k.globalCompositeOperation='source-in';k.fillStyle='#24101c';k.fillRect(0,0,c.width,c.height);
+    const k=c.getContext('2d');k.filter='blur(3px)';k.drawImage(src,0,0,c.width,c.height);k.filter='none';k.globalCompositeOperation='source-in';k.fillStyle='#24101c';k.fillRect(0,0,c.width,c.height);
     BOXES.set(c,[0,0,c.width,c.height]);flat.set(src,c);
   }
   return c;
@@ -89,7 +92,7 @@ function looseShadows(s){
   for(const o of props){
     if(!o||!['cactus','rock','bush','pine'].includes(o.k))continue;const p=iso(o.x,o.y);if(!seen(p))continue;
     const v=hash(o.x|0,o.y|0)*3|0,k=Math.round(o.s*5)/5;
-    castShadow(outlineOf(sprite(o.k+v,()=>paintPlant(o.k,v))),p,s,96*k,120*k,-48*k,-100*k);
+    const kind=o.tree||o.k;castShadow(outlineOf(sprite(kind+v,()=>paintPlant(kind,v))),p,s,96*k,120*k,-48*k,-100*k);
   }
   for(const e of EXTRAS){
     if(e.k==='bones'||e.k==='reeds')continue;const p=iso(e.x,e.y);if(!seen(p))continue;
@@ -116,7 +119,7 @@ const _bakeDepth=bakeGround;bakeGround=function(tx,ty){
   for(let y=Math.floor((y0-R_)/CELL_H);y<=(y0+gSize+R_)/CELL_H;y++)for(let x=Math.floor((x0-R_)/CELL_W);x<=(x0+gSize+R_)/CELL_W;x++){
     if(hash(x,y,201)<.3)continue;
     const cx=(x+hash(x,y,202))*CELL_W,cy=(y+hash(x,y,203))*CELL_H,r=80+hash(x,y,204)*80;
-    for(const[ox,oy,col,a]of[[-r*.22,-r*.12,'255,224,170',.09],[r*.26,r*.16,'46,20,30',.12]]){
+    for(const[ox,oy,col,a]of[[-r*.22,-r*.12,'255,210,140',.11],[r*.26,r*.16,'46,20,30',.12]]){
       k.save();k.translate(cx+ox,cy+oy);k.scale(1,.55);
       const q=k.createRadialGradient(0,0,0,0,0,r*.85);q.addColorStop(0,`rgba(${col},${a})`);q.addColorStop(1,`rgba(${col},0)`);
       k.fillStyle=q;k.fillRect(-r,-r,r*2,r*2);k.restore();
@@ -133,12 +136,18 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 background:
  radial-gradient(130% 110% at 0% 0%,rgba(255,206,130,.10),rgba(255,206,130,0) 50%),
  radial-gradient(115% 105% at 50% 46%,rgba(20,8,6,0) 62%,rgba(20,8,6,.14) 84%,rgba(16,6,8,.34))}
+#gold{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 2s;
+background:linear-gradient(135deg,rgba(255,150,50,.17),rgba(255,176,80,.07) 34%,rgba(255,190,110,0) 52%,rgba(48,30,90,0) 62%,rgba(48,30,90,.13))}
 </style>`);
 const air_=document.createElement('div');air_.id='air';cv.after(air_);
-let airNow='';
+/* late and early in the day the light turns gold on the sun's side and cool away from it */
+const gold_=document.createElement('div');gold_.id='gold';cv.after(gold_);
+let airNow='',goldNow='';
 const _renderDepth=render;render=function(){
   _renderDepth();
   const dark=clamp(Math.max((time-17.5)/3,(7-time)/2),0,1),v=DEPTH.on?String(Math.round((1-.6*dark)*20)/20):'0';
   if(v!==airNow)air_.style.opacity=airNow=v;
+  const low=clamp((Math.abs(time-12.5)-1.5)/4,0,1),gv=DEPTH.on&&weather.k==='clear'?String(Math.round((.35+.65*low)*(1-dark)*20)/20):'0';
+  if(gv!==goldNow)gold_.style.opacity=goldNow=gv;
 };
-PARTS.push(['No depth shading',()=>{DEPTH.on=false;air_.style.display='none';return()=>{DEPTH.on=true;air_.style.display=''}}]);
+PARTS.push(['No depth shading',()=>{DEPTH.on=false;air_.style.display=gold_.style.display='none';return()=>{DEPTH.on=true;air_.style.display=gold_.style.display=''}}]);
