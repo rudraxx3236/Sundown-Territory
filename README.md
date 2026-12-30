@@ -86,6 +86,7 @@ The game always draws at the screen's full sharpness. Make sure hardware acceler
 | `train.js` | The black, red and gold engine and coaches |
 | `vary.js` | Several looks for rocks, cactus, wagons, lamps, fences and other objects |
 | `interior.js` | Rooms you can walk into behind each door |
+| `rooms.js` | Textured floors and walls, window light, wall fittings and pets inside buildings |
 | `river.js` | Rounded banks, glassy water, ducks, fish and lily pads |
 | `colour.js` | Clearer, richer colours |
 | `layout.js` | Where things are placed around towns and the map |
