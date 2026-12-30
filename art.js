@@ -235,7 +235,7 @@ drawBuilding=function(b){
   const hidden=P.x+P.y<b.x+b.y+b.w+b.h-1&&Math.abs(pl.x-(B.x+D.x)/2)<(B.x-D.x)/2&&pl.y<C.y&&pl.y>A.y-z-30;
   g.globalAlpha=hidden?.38:1;g.drawImage(c,ox,oy,w,h);
   if(b.sign!=='CHAPEL'){const M={x:(A.x+C.x)/2,y:(A.y+C.y)/2-z-24},hx=(B.x+M.x)/2,hy=(B.y-z+M.y)/2;
-    for(let i=0;i<4;i++){const t=(now*.22+i*.25+b.x*.13)%1;ell(hx+t*24,hy-28-t*40,3+t*9,2.5+t*7,`rgba(225,215,200,${.38*(1-t)})`)}}
+    for(let i=0;i<4;i++){const t=(now*.22+i*.25+b.x*.13)%1;smokePuff(hx+t*24,hy-28-t*40,3+t*9,2.5+t*7,.38*(1-t))}}
   g.globalAlpha=1;
 };
 
@@ -342,7 +342,7 @@ for(const[x,y]of[[33.5,43.5],[29.5,34.6],[42.5,34.5],[41.5,43.6]])place('hitch',
 for(const[x,y]of[[39.5,43.6],[28.5,31.5]])place('trough',x,y,true);
 for(const[x,y]of[[26.5,38.5],[49.5,38.5],[33.5,27.5],[56.5,24.5]])place('sign',x,y);
 for(let i=0;i<150;i++){const x=(hash(i,1,5)*(N-4)+2|0)+.5,y=(hash(i,2,5)*(N-4)+2|0)+.5;if(Math.hypot(x-36,y-36)<14||Math.hypot(x-51,y-23)<8||CAMPS.some(c=>Math.hypot(x-c.x,y-c.y)<4)||CACHES.some(c=>Math.hypot(x-c[0],y-c[1])<2))continue;place(['deadtree','bones','yucca','yucca','stump','barrelcactus','barrelcactus'][i%7],x,y)}
-for(let y=2;y<N-2;y+=1){const x=riverX(y)+(y%2?2.1:-2.1);if(Math.abs(y-36)>3&&hash(y,8)<.6)place('reeds',Math.floor(x)+.5,y+.5)}
+for(let y=2;y<N-2;y+=1){const x=riverX(y)+(y%2?3.3:-3.3);if(Math.abs(y-36)>3&&hash(y,8)<.6)place('reeds',Math.floor(x)+.5,y+.5)}
 function paintExtra(k,v){
   const r=i=>hash(v,i,13);
   if(k==='deadtree'){limb(0,0,-2,-30,'#6e5040',7);limb(-2,-24,-20,-44,'#6e5040',4);limb(-14,-37,-16,-54,'#6e5040',2);limb(-2,-30,13,-52,'#6e5040',4);limb(7,-42,24,-46,'#6e5040',2);limb(13,-52,10,-64,'#6e5040',2);line(-1,-4,-3,-26,'#9a7860',2);if(v===1){blob(14,-55,5,4,'#1c1414');line(17,-57,22,-55,'#d8a83a',2)}}

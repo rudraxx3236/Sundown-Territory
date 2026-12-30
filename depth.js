@@ -133,11 +133,9 @@ dropTiles();
    A layer of its own over the picture, so the browser blends it without redrawing anything. ----- */
 document.head.insertAdjacentHTML('beforeend',`<style>
 #air{position:fixed;inset:0;pointer-events:none;transition:opacity 1.2s;
-background:
- radial-gradient(130% 110% at 0% 0%,rgba(255,206,130,.10),rgba(255,206,130,0) 50%),
- radial-gradient(115% 105% at 50% 46%,rgba(20,8,6,0) 62%,rgba(20,8,6,.14) 84%,rgba(16,6,8,.34))}
+background:radial-gradient(115% 105% at 50% 46%,rgba(20,8,6,0) 72%,rgba(20,8,6,.16))}
 #gold{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 2s;
-background:linear-gradient(135deg,rgba(255,150,50,.17),rgba(255,176,80,.07) 34%,rgba(255,190,110,0) 52%,rgba(48,30,90,0) 62%,rgba(48,30,90,.13))}
+background:linear-gradient(135deg,rgba(255,160,50,.09),rgba(255,184,80,.03) 34%,rgba(255,190,110,0) 50%,rgba(48,30,90,0) 66%,rgba(48,30,120,.08))}
 </style>`);
 const air_=document.createElement('div');air_.id='air';cv.after(air_);
 /* late and early in the day the light turns gold on the sun's side and cool away from it */

@@ -57,18 +57,31 @@ function paintWildProp(k,v){
 const EXTRA_KINDS=new Set(['trough','hitch','woodpile','hay','laundry','boulders','signpost','grave','berry','wheelbit']);
 const _bitW=paintBit;paintBit=function(k,v){if(EXTRA_KINDS.has(k))paintWildProp(k,v);else _bitW(k,v)};
 
-/* about the houses */
-BUILT.forEach(({b},i)=>{const{x,y}=b;
-  detail(['hitch','trough','woodpile','hay'][i%4],x+1.2,y+3.9);
-  if(i%3===0)detail('laundry',x-1.2,y+1.6);
-  if(i%4===1)detail('woodpile',x+3.6,y+.4);
+/* each trade has its own clutter, kept clear of the doorway */
+for(const b of buildings){
+  const{x,y,w,h,use,sign}=b,front=y+h+.5,L=x-.5,R2=x+w+.5,put=(k,a,c,s)=>detail(k,a,c,s);
+  if(use==='saloon'){put('hitch',x+.7,front);put('trough',x+w-.6,front);put('barrels',L,y+h-1,true)}
+  else if(use==='sheriff'){put('hitch',x+.7,front);put('bench2',x+w-.6,front-.2)}
+  else if(use==='store'){put('crates',L,y+h-1,true);put('sacks',R2,y+h-1,true);put('bench2',x+.7,front-.2)}
+  else if(use==='stable'){put('hay',L,y+1.5,true);put('hay',L,y+2.7,true);put('trough',x+w-.6,front);put('hitch',x+.7,front)}
+  else if(use==='assay'||use==='depot'){put('crates',L,y+h-1,true);put('barrels',R2,y+h-1,true)}
+  else if(use==='bank'){put('post',x+.4,front);put('post',x+w-.4,front)}
+  else if(sign==='CHAPEL'){for(let r=0;r<2;r++)for(let c=0;c<3;c++)put('grave',R2+.3+c*1.1,y+.7+r*1.3);put('berry',L,y+h-.5)}
+  else if(sign==='BARN'){put('hay',L,y+1.5,true);put('hay',L,y+2.7,true);put('hay',L,y+3.9,true);put('trough',R2,y+2.5,true);put('woodpile',R2,y+1)}
+}
+/* homes keep firewood and washing at the side; shops get a hitching rail */
+BUILT.forEach(({b,sign},i)=>{const{x,y}=b;
+  if(sign)detail('hitch',x+1.6,y+3.7);
+  else detail(i%2?'woodpile':'laundry',x-.6,y+1.4);
 });
-TOWNSPOTS.forEach(t=>{for(const[k,dx,dy]of[['signpost',-11,2.6],['signpost',12,-2.4],['trough',-4,3.2],['hitch',4,-3.4],['hay',-9,-6],['grave',-18,-14],['grave',-16.5,-13]])detail(k,t.x+dx,t.y+dy)});
+/* a signpost at each crossroads, and where a trail leaves for somewhere worth seeing */
+TOWNSPOTS.forEach(t=>detail('signpost',t.x+2.5,t.y-2.5));
+for(const[x,y]of[[93.8,54.5],[93.8,89.5],[38.5,96.5],[151.8,100.5]])detail('signpost',x,y);
 /* and out in the open country */
 for(let j=5;j<N-6;j+=9)for(let i=5;i<N-6;i+=9){
   const x=i+hash(i,j,361)*7,y=j+hash(i,j,362)*7,t=tAt(x,y);
   if(hash(i,j,363)>.5||[3,4,5,9].includes(t)||Math.abs(y-RAIL-.5)<3||TOWNSPOTS.some(o=>Math.hypot(o.x-x,o.y-y)<14))continue;
-  const pool=t===2||t===7?['berry','boulders','berry','signpost','hay']:t===6?['boulders','signpost','wheelbit']:['boulders','boulders','wheelbit','grave','signpost'];
+  const pool=t===2||t===7?['berry','boulders','berry']:t===6?['boulders','boulders','wheelbit']:['boulders','boulders','wheelbit'];
   const pick=pool[hash(i,j,364)*pool.length|0];
   /* a broken wheel is a rare find */
   if(pick!=='wheelbit'||hash(i,j,365)<.12)detail(pick,x,y);

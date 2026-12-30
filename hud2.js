@@ -139,7 +139,7 @@ function watchMap(){
   mg.fillStyle='#e2cc98';mg.fillRect(0,0,140,140);
   const m=(x,y)=>{const dx=x-P.x,dy=y-P.y;return[70+(dx-dy)*S*.75,70+(dx+dy)*S*.75]};
   const path=(pts,col,w)=>{mg.strokeStyle=col;mg.lineWidth=w;mg.beginPath();pts.forEach((p,i)=>mg[i?'lineTo':'moveTo'](...m(...p)));mg.stroke()};
-  const river=[];for(let y=0;y<=N;y+=3)river.push([riverX(y),y]);path(river,'#8aa6a0',6);
+  const river=[];for(let y=0;y<=N;y+=3)river.push([riverX(y),y]);path(river,'#8aa6a0',10);
   path([[0,36],[N,36]],'#b8945c',5);
   for(const b of buildings){const x=b.x+b.w/2,y=b.y+b.h/2;if(Math.abs(x-P.x)+Math.abs(y-P.y)>70)continue;
     pen(mg,[[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.h],[b.x,b.y+b.h]].flatMap(p=>m(...p)),'#a98a5a',.8)}

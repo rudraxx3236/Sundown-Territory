@@ -273,10 +273,10 @@ function beast(e,kind,p,col,face,o={}){
 }
 drawHorse=function(rider){
   const m=gait(horse),graze=!P.riding&&m<.1?clamp(Math.sin(now*.45)*3-1.6,0,1):0,mane=HORSE.c==='#d8d0c0'?'#f4f0e4':'#1e120a';
-  beast(horse,'horse',iso(horse.x,horse.y),HORSE.c,horse.face,{saddle:true,mane,graze,rider});
+  beast(horse,'horse',isoPx(horse.x,horse.y),HORSE.c,horse.face,{saddle:true,mane,graze,rider});
 };
 const _entDir=drawEntity;drawEntity=function(e){
-  if(e===P&&P.riding&&!aboard){const p=iso(P.x,P.y);drawHorse(b=>drawMan(P,p.x,p.y-18-b,'#7b2b22','#8a6a44',true));return}
+  if(e===P&&P.riding&&!aboard){const p=isoPx(P.x,P.y);drawHorse(b=>drawMan(P,p.x,p.y-18-b,'#7b2b22','#8a6a44',true));return}
   _entDir(e);
 };
 drawDeer=function(d){beast(d,'deer',iso(d.x,d.y),'#b07c48',d.face,{graze:grazing(d)})};
@@ -287,7 +287,7 @@ drawDog=function(){beast(dog,'dog',iso(dog.x,dog.y),'#c8882e',dog.face,{headCol:
 /* a marker under your boots showing which way you face */
 ITEMS.push(items=>{
   if(aboard)return;
-  items.push({k:P.x+P.y-.6,f:()=>{const p=iso(P.x,P.y),r=P.riding?30:17,pt=(da,m)=>{const c=Math.cos(P.face+da),s=Math.sin(P.face+da);return[p.x+(c-s)*.707*m,p.y+(c+s)*.354*m]};
+  items.push({k:P.x+P.y-.6,f:()=>{const p=isoPx(P.x,P.y),r=P.riding?30:17,pt=(da,m)=>{const c=Math.cos(P.face+da),s=Math.sin(P.face+da);return[p.x+(c-s)*.707*m,p.y+(c+s)*.354*m]};
     g.strokeStyle='#ffe6a866';g.lineWidth=1.5;g.beginPath();g.ellipse(p.x,p.y,r,r/2,0,0,7);g.stroke();shape([...pt(0,r+9),...pt(.32,r+1),...pt(-.32,r+1)],'#ffd23acc',null)}});
 });
 

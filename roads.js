@@ -1,17 +1,15 @@
 'use strict';
-/* Sundown Territory: six kinds of road. Ruts out in the country; cobble, brick, plank, gravel and
-   flagstone streets in the towns. Painted once into the cached ground. */
+/* Sundown Territory: five kinds of road. Ruts out in the country; each town paves all its streets
+   one way, in brick, plank, gravel or flagstone. Painted once into the cached ground. */
 (()=>{
   const road=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&tile[y*N+x]===3&&Math.abs(y-RAIL)>1;
   const run=(x,y,dx,dy)=>{let n=0;while(n<6&&road(x+dx*(n+1),y+dy*(n+1)))n++;return n};
   const eastWest=(x,y)=>run(x,y,1,0)+run(x,y,-1,0)>=run(x,y,0,1)+run(x,y,0,-1);
-  const PAIRS=[['cobble','brick'],['gravel','plank'],['flag','cobble'],['brick','flag'],['plank','gravel']];
-  const styleOf=(x,y,ew)=>{
-    let best=-1,d=17;TOWNSPOTS.forEach((t,i)=>{const e=Math.max(Math.abs(x-t.x),Math.abs(y-t.y));if(e<d){d=e;best=i}});
-    return best<0?'ruts':PAIRS[best%PAIRS.length][ew?0:1];
-  };
+  /* one surface per town, in TOWNSPOTS order: Sundown, Iron Creek, Prairie Rose, Dustwater, Greenfield */
+  const PAVING=['flag','brick','gravel','flag','plank'];
+  const styleOf=(x,y)=>{const i=TOWNSPOTS.findIndex(t=>x-t.x>=-18&&x-t.x<=22&&Math.abs(y-t.y)<=15);return i<0?'ruts':PAVING[i]};
   function paintRoad(x,y){
-    const ew=eastWest(x,y),style=styleOf(x,y,ew),H=(i,j=0)=>hash(i,j,1601);
+    const ew=eastWest(x,y),style=styleOf(x,y),H=(i,j=0)=>hash(i,j,1601);
     const pt=(a,b,v=0)=>{const p=iso(a,b);return[p.x,p.y-v]};
     const Q=(pts,c,edge=null,lw=.8)=>shape(pts.flatMap(p=>pt(...p)),c,edge,lw),L=(a,b,c,w)=>line(...pt(...a),...pt(...b),c,w);
     const stone=(sx,sy,rx,ry,c,i)=>{const pts=[];for(let k=0;k<7;k++){const a=k/7*6.283+H(i,k)*.5;pts.push([sx+Math.cos(a)*rx*(.8+H(i,k+9)*.3),sy+Math.sin(a)*ry*(.8+H(i,k+19)*.3)])}Q(pts,c,shade(c,-.45));L([sx-rx*.5,sy-ry*.4],[sx+rx*.2,sy-ry*.55],shade(c,.3),.9)};
@@ -27,9 +25,6 @@
       const mid=from+width/2;
       for(let i=0;i<9;i++){const c=mid+(H(x*7+i,y)-.5)*.5;if(c<(ew?y:x)||c>(ew?y:x)+1)continue;const p=pt(...at(H(x,y*11+i),c));for(let k=0;k<3;k++)line(p[0]+k*2-2,p[1],p[0]+k*2.5-3,p[1]-3-H(i,k)*3,['#66702e','#8a8c40','#b4ac5a'][k],1.1)}
       for(let i=0;i<3;i++){const p=pt(x+H(x+i,y+3),y+H(x+5,y+i));ell(p[0],p[1],2.2,1.4,i%2?'#c9a47c':'#7a5a40')}
-    }else if(style==='cobble'){
-      bed('#5e4e40');
-      for(let r=Math.floor(y/.33)-1;r<=(y+1)/.33+1;r++)for(let c=Math.floor(x/.4)-1;c<=(x+1)/.4+1;c++){const sx=c*.4+(r&1)*.2,sy=r*.33,k=key(sx,sy);stone(sx,sy,.19,.155,['#9a8e80','#877d72','#ab9c88','#766e66'][H(k,3)*4|0],k)}
     }else if(style==='plank'){
       bed('#3a2818');const along=ew?x:y;
       for(let i=Math.floor(along/.32)-1;i<=(along+1)/.32+1;i++){const a=i*.32,c=['#9a7248','#8a6238','#a8825a','#7a5832'][H(i,31)*4|0];
@@ -50,7 +45,7 @@
     }
     g.restore();
     /* edging where the paving stops */
-    if(style!=='ruts'){const kerb={cobble:['#c2b49a','#8a7e6a',5],brick:['#8a3e2c','#5e281c',3],plank:['#7a5a38','#4a3420',3],gravel:['#a07a50','#6a4a2c',6],flag:null}[style];
+    if(style!=='ruts'){const kerb={brick:['#8a3e2c','#5e281c',3],plank:['#7a5a38','#4a3420',3],gravel:['#a07a50','#6a4a2c',6],flag:null}[style];
       if(kerb)for(const[dx,dy,a,b]of[[0,-1,[x,y],[x+1,y]],[-1,0,[x,y],[x,y+1]],[0,1,[x,y+1],[x+1,y+1]],[1,0,[x+1,y],[x+1,y+1]]]){
         if(road(x+dx,y+dy)||Math.abs(y+dy-RAIL)<=1)continue;
         const h=kerb[2];L(a,b,INK,6);shape([...pt(...a),...pt(...b),...pt(...b,h),...pt(...a,h)],kerb[1],INK,.8);line(...pt(...a,h),...pt(...b,h),kerb[0],4)}}

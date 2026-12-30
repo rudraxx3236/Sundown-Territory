@@ -95,10 +95,10 @@ function show(k){
   if(k==='lay'){clearTimeout(chaseBox._t);chaseBox._t=setTimeout(()=>{if(CHASE.state===key)chaseBox.style.display='none'},6000)}
 }
 /* the ground they are searching, marked on the compass */
-const _mapE=watchMap;watchMap=function(){
-  _mapE();
+function searchMark(S){
   if(!(CHASE.lost>.8&&P.wanted))return;
-  const S=2.2,dx=CHASE.x-P.x,dy=CHASE.y-P.y,u=70+(dx-dy)*S*.75,v=70+(dx+dy)*S*.75;
+  const dx=CHASE.x-P.x,dy=CHASE.y-P.y,u=70+(dx-dy)*S*.75,v=70+(dx+dy)*S*.75;
   mg.save();mg.setTransform(1,0,0,1,0,0);mg.beginPath();mg.arc(70,70,69,0,7);mg.clip();
   mg.beginPath();mg.arc(u,v,30,0,7);mg.fillStyle='#c8321e2e';mg.fill();mg.strokeStyle='#8c1e12';mg.lineWidth=1.5;mg.stroke();mg.restore();
-};
+}
+const _mapE=watchMap;watchMap=function(){_mapE();searchMark(2.2)};

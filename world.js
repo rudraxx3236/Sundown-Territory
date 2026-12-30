@@ -33,7 +33,7 @@ for(const[x,y]of[[78,61],[81,63],[83,60]])site('wreck',x+.5,y+.5,true);
 for(const c of COACH)site('coach',c.x,c.y,false);
 for(let i=0;i<9;i++)site('dock',65.5,80.5+i*.9,false);
 for(const[x,y]of[[97,96],[100,88],[88,99]])site('snowman',x+.5,y+.5,true);
-for(const[x,y]of[[25,98],[31,93],[20,90],[33,101],[14,93]])site('willow',x+.5,y+.5,true);
+for(const[x,y]of[[25,98],[31,93],[17,90],[33,101],[14,93]])site('willow',x+.5,y+.5,true);
 for(const x of[84.5,90.5,93.5,99.5])for(const y of[34.3,38.6])site('lamppost',x,y,false);
 
 /* ----- wildlife ----- */
@@ -162,7 +162,7 @@ function drawSite(o){
   }else if(o.k==='willow'){shadow(x,y,28,10);limb(x,y,x-3,y-38,'#4a3a28',10);limb(x-3,y-34,x-20,y-54,'#4a3a28',4);limb(x-3,y-36,x+18,y-58,'#4a3a28',4);for(let i=0;i<9;i++)blob(x-28+i*7,y-58-Math.sin(i*.4)*14,12,9,i%2?'#56683a':'#66783f',null);for(let i=0;i<34;i++){const u=x-32+i*1.9,t=y-60-Math.sin(i*.092)*16;line(u,t,u+Math.sin(now+i)*3,t+18+hash(i,9)*24,i%3?'#6e8244':'#94a85a',1.4)}
   }else{limb(x,y,x,y-52,'#2e2018',4);shape([x-5,y-60,x+5,y-60,x+4,y-49,x-4,y-49],'#f4d890');shape([x-7,y-60,x,y-67,x+7,y-60],'#2a1c10')}
 }
-const _hen=(c)=>{const p=iso(c.x,c.y),x=p.x,y=p.y,d=Math.cos(c.face)-Math.sin(c.face)>=0?1:-1,peck=Math.sin(now*4+c.base.x+c.x*7)>.6?5:0;
+let _hen=(c)=>{const p=iso(c.x,c.y),x=p.x,y=p.y,d=Math.cos(c.face)-Math.sin(c.face)>=0?1:-1,peck=Math.sin(now*4+c.base.x+c.x*7)>.6?5:0;
   shadow(x,y,6,2.5);if(c.kind==='pig'){for(const k of[-6,5])line(x+k,y-6,x+k+Math.sin(c.walk)*2,y,'#a86a60',3);blob(x,y-10,11,7,'#e0a094');blob(x+d*11,y-11+peck*.5,5.5,5,'#e0a094');ell(x+d*15,y-10+peck*.5,2.5,2.5,'#c07a70');shape([x+d*9,y-16,x+d*11,y-20,x+d*13,y-15],'#c07a70');line(x-d*11,y-12,x-d*15,y-15,'#c07a70',1.5);
     for(const[u,v,r]of[[-5,-13,3],[2,-7,2.2],[-1,-14,1.6]])ell(x+u,y+v,r,r*.7,'#b86a66');ell(x+d*12,y-13+peck*.5,.9,.9,INK);ell(x+d*14.4,y-10+peck*.5,.6,.9,'#5a2a24');ell(x+d*16,y-10+peck*.5,.6,.9,'#5a2a24');
     g.strokeStyle='#c07a70';g.lineWidth=1.2;g.beginPath();g.arc(x-d*16,y-16,2.2,0,5.4);g.stroke()}

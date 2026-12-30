@@ -4,21 +4,20 @@
 /* ----- buildings ----- */
 const PAINT=[['#8d5a3a','#5a2f22'],['#b9a074','#6b4a2c'],['#6f7f6a','#3a463a'],['#7a6a8a','#40364a'],['#a86a48','#7a3424'],['#c8c0a8','#4a4a52'],['#5a7088','#2c3a4c']];
 function house(x,y,n){const[w,r]=PAINT[(x*7+y*3+(n||0))%PAINT.length];return raise(x,y,3,3,40+(x+y)%3*7,w,r,'','house')}
-for(const[x,y]of[[29,23],[41,23],[55,30],[55,40],[28,54],[42,54],[80,29],[101,40],[80,40],[86,21],[97,22]])house(x,y);
+for(const[x,y]of[[28,54],[42,54]])house(x,y);
 const TOWNS=[
-  {n:'Prairie Rose',x:150,y:36},{n:'Dustwater',x:150,y:140},{n:'Greenfield',x:40,y:140}
+  {n:'Prairie Rose',x:150,y:36},{n:'Dustwater',x:150,y:140},{n:'Greenfield',x:36,y:140}
 ];
 for(const t of TOWNS){
-  const{x,y}=t;clearArea(x-15,y-12,30,24);
+  const{x,y}=t;clearArea(x-16,y-15,32,28);
   t.saloon=raise(x-9,y-7,5,4,68,t.n==='Dustwater'?'#a04a30':'#6a4a7a','#33202a','SALOON','saloon');
   t.store=raise(x+4,y-7,4,4,60,'#5f7468','#38463e','GENERAL','store');
   raise(x-9,y+4,4,4,62,'#b79a6a','#6b4a2c','SHERIFF','sheriff');
   raise(x+4,y+4,3,3,94,'#d8d0bc','#3d3a36','CHAPEL');
-  house(x-14,y-8,1);house(x+11,y-8,2);house(x-14,y+5,3);house(x+10,y+5,4);house(x-4,y-11,5);house(x+3,y-11,6);house(x-6,y+9,7);
 }
-TOWNS[2].stable=raise(20,132,5,4,54,'#8a3a2c','#4a2a20','STABLE','stable');
+TOWNS[2].stable=raise(49,132,5,4,54,'#8a3a2c','#4a2a20','STABLE','stable');
 raise(52,146,6,4,66,'#a03c28','#5a2418','BARN','house');
-raise(127,45,4,3,48,'#8a3c2c','#33424a','DEPOT','depot');
+raise(127,46,4,2,48,'#8a3c2c','#33424a','DEPOT','depot');
 STATIONS.push({n:'Prairie Rose',x:129});
 COACH.push({n:'Prairie Rose',x:147,y:37.8},{n:'Dustwater',x:147,y:141.8},{n:'Greenfield',x:43,y:141.8});
 for(const c of COACH.slice(-3))site('coach',c.x,c.y,false);
@@ -27,7 +26,10 @@ PLACES.push(['Old Orchard',150,100,9],['Red Mesa',160,162,12],['Duck Pond',62,15
 
 /* ----- farms and ponds ----- */
 function paintArea(x0,y0,w,h,t){for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){const i=y*N+x;if(solid[i]===2||tile[i]===3)continue;tile[i]=t;if(props[i]){props[i]=undefined;solid[i]=0}}}
-const FIELDS=[[22,146,10,8],[40,146,9,8],[22,157,12,7],[158,18,9,9],[132,18,8,9]];
+/* streets: a back lane behind the north side of each town and one in front of the south side */
+for(const t of[{x:36,y:36},{x:92,y:36},...TOWNS])for(const y of[t.y-10,t.y+8])for(let j=y;j<y+2;j++)for(let i=t.x-15;i<=t.x+(t.x===36&&t.y===36?21:17);i++){
+  const n=j*N+i;if(solid[n]===2||tile[n]===4||tile[n]===5||i>=N-1)continue;tile[n]=3;if(props[n]){props[n]=undefined;solid[n]=0}}
+const FIELDS=[[28,154,8,8],[39,154,9,8],[28,165,11,7],[158,18,9,9],[132,18,8,9]];
 for(const[x,y,w,h]of FIELDS)paintArea(x,y,w,h,9);
 for(let y=151;y<160;y++)for(let x=57;x<68;x++)if(((x-62)/5)**2+((y-155)/3.6)**2<1){paintArea(x,y,1,1,4)}
 chunks.clear();
@@ -53,12 +55,10 @@ function paintScene(k,v){
 const SCENE=[];
 function deco(k,x,y,block){const i=(y|0)*N+(x|0);if(solid[i]||tile[i]===4||tile[i]===5||Math.abs((y|0)-RAIL)<1)return;props[i]=undefined;if(block)solid[i]=1;SCENE.push({k,x,y,v:hash(x|0,y|0,31)*3|0,n:''})}
 for(const t of[...TOWNS,{x:36,y:36},{x:92,y:36}]){const{x,y}=t;
-  deco('well',x+2.5,y+8.5,true);deco('stall',x-2.5,y-4.5,true);deco('stall',x+2.5,y-4.5,true);
+  deco('well',x+2.5,y+5.5,true);deco('stall',x-2.5,y-4.5,true);deco('stall',x+2.5,y-4.5,true);
   for(const[dx,dy]of[[-3,3],[3,3],[-12,3]])deco('bench',x+dx+.5,y+dy+.5);
-  for(const[dx,dy]of[[-15,-3],[-11,-3],[10,-3],[14,-3],[-4,-8],[5,-8],[-7,12],[12,10],[-13,9]])deco('flowers',x+dx+.5,y+dy+.5);
-  deco('laundry',x-11.5,y+10.5);deco('woodpile',x+14.5,y+8.5,true);
 }
-for(const t of TOWNS)for(const dx of[-17,17]){const s={k:'name',x:t.x+dx+.5,y:t.y+3.5,v:0,n:t.n};SCENE.push(s)}
+for(const t of TOWNS)for(const dx of[-17,17]){let sx=t.x+dx;while(tile[((t.y+3)|0)*N+sx]===4||tile[((t.y+3)|0)*N+sx-1]===4)sx++;const s={k:'name',x:sx+.5,y:t.y+3.5,v:0,n:t.n};SCENE.push(s)}
 for(let x=8;x<N-6;x+=7)if(!TOWNS.some(t=>Math.abs(t.x-x)<18&&t.y===36)&&Math.abs(x-92)>18&&Math.abs(x-36)>18){deco('pole',x+.5,33.5);if(x>36&&x<150)deco('pole',x+.5,143.5)}
 for(let y=58;y<134;y+=7)deco('pole',153.5,y+.5);
 for(const[x,y,w,h]of FIELDS){deco('scarecrow',x+(w>>1)+.5,y+(h>>1)+.5,true);deco('pumpkin',x+w+.5,y+2.5);for(let i=0;i<=w;i+=1)SCENE.push({k:'fence',x:x+i,y:y-.1,v:0})}

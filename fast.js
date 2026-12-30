@@ -8,9 +8,9 @@ function posed(key,[l,t,w,h],paint,x,y){
   const k=Math.round(g.getTransform().a*4)/4||1;key+='|'+k;
   let c=POSES.get(key);
   if(c){POSES.delete(key);POSES.set(key,c)}else{
-    if(POSES.size>=900){const old=POSES.keys().next().value;release(POSES.get(old));POSES.delete(old)}
+    if(POSES.size>=1200){const old=POSES.keys().next().value;release(POSES.get(old));POSES.delete(old)}
     c=document.createElement('canvas');c.width=Math.ceil(w*k);c.height=Math.ceil(h*k);
-    const main=g;g=c.getContext('2d',{willReadFrequently:true});g.setTransform(k,0,0,k,l*k,t*k);
+    const main=g;g=c.getContext('2d');g.setTransform(k,0,0,k,l*k,t*k);
     try{paint()}finally{g=main}
     POSES.set(key,c);
     measureOnce(key,c,Math.ceil(9*k));
@@ -123,7 +123,20 @@ const SHADE=document.createElement('canvas');SHADE.width=SHADE.height=64;
 {const k=SHADE.getContext('2d'),q=k.createRadialGradient(32,32,6,32,32,32);q.addColorStop(0,'rgba(30,14,22,.46)');q.addColorStop(.35,'rgba(30,14,22,.34)');q.addColorStop(.7,'rgba(30,14,22,.14)');q.addColorStop(1,'rgba(30,14,22,0)');k.fillStyle=q;k.fillRect(0,0,64,64)}
 shadow=function(x,y,rx,ry){
   const s=clamp((time-12)/6,-1,1),a=rx*(1+Math.abs(s)*.6)*1.2,b=ry*1.25;
-  wholeImage.call(g,SHADE,x+s*rx*.7-a,y+1-b,a*2,b*2);
+  wholeImage.call(g,bitmap(SHADE),x+s*rx*.7-a,y+1-b,a*2,b*2);
+};
+
+/* ===== chimney smoke: one soft puff, stretched and faded ===== */
+const PUFF=document.createElement('canvas');PUFF.width=PUFF.height=32;
+{const k=PUFF.getContext('2d');k.fillStyle='rgb(225,215,200)';k.beginPath();k.arc(16,16,15.5,0,7);k.fill()}
+function smokePuff(x,y,rx,ry,a){const was=g.globalAlpha;g.globalAlpha=was*a;wholeImage.call(g,bitmap(PUFF),x-rx,y-ry,rx*2,ry*2);g.globalAlpha=was}
+
+/* ===== hens and pigs: each pose is drawn once, then copied ===== */
+const _henLive=_hen;_hen=function(c){
+  const p=iso(c.x,c.y),d=Math.cos(c.face)-Math.sin(c.face)>=0?1:-1,peck=Math.sin(now*4+c.base.x+c.x*7)>.6,
+    step=c.kind==='pig'?Math.round(Math.sin(c.walk)):0;
+  posed(`hen|${c.kind}|${d}|${peck?1:0}|${step}`,[34,36,68,48],()=>{const still=now;now=peck?Math.PI/8:0;
+    try{_henLive({x:0,y:0,base:{x:0,y:0},kind:c.kind,face:d>0?0:Math.PI,walk:step*Math.PI/2})}finally{now=still}},p.x,p.y);
 };
 
 /* ===== scenery that never moves: draw it once instead of every frame ===== */

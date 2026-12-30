@@ -22,7 +22,7 @@ canvas{display:block;touch-action:none;cursor:crosshair}
 </head>
 <body>
 <canvas id="c" aria-label="Game view"></canvas>
-<div aria-hidden="true" style="position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse farthest-corner at 50% 50%,transparent 55%,#1a080066 100%)"></div>
+
 
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
@@ -87,6 +87,7 @@ canvas{display:block;touch-action:none;cursor:crosshair}
 </style>
 <div id="fade"></div><div id="modal"><div id="card" role="dialog" aria-modal="true"></div></div>
 
+<script src="colour.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -112,8 +113,8 @@ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
   if(x+rag>74&&x+rag<122&&y+rag>70)t=6;else if(x+rag<52&&y+rag>78&&y+rag<122)t=7;
   if(x+rag>=122&&y+rag>104)t=8;else if((x+rag>=122&&y+rag<80)||(x+rag<74&&y+rag>=122))t=2;
   if(((x-66)/9)**2+((y-90)/7)**2<1+Math.sin(x+y)*.08)t=4;
-  if(Math.abs(y-36)<2||(Math.abs(x-36)<2&&y>25&&y<142)||(Math.abs(x-92)<2&&y>25&&y<96)||(Math.abs(x-150)<2&&y>25&&y<150)||(Math.abs(y-140)<2&&x>34&&x<152))t=3;
-  if(Math.abs(x-riverX(y))<1.6)t=Math.abs(y-36)<2?5:4;
+  if(Math.abs(y-36)<2||(Math.abs(x-36)<2&&y>25&&y<152)||(Math.abs(x-92)<2&&y>25&&y<96)||(Math.abs(x-150)<2&&y>25&&y<150)||(Math.abs(y-140)<2&&x>27&&x<152))t=3;
+  if(Math.abs(x-riverX(y))<2.8&&!CAMPS.some(c=>Math.hypot(x-c.x,y-c.y)<3.8))t=Math.abs(y-36)<2?5:4;
   tile[y*N+x]=t;
 }
 const buildings=[
@@ -235,7 +236,7 @@ let pause=()=>menu('<h2>Paused</h2>'+help,[['Back to the trail',close]]);
 const keys=new Set(),mouse={x:0,y:0};
 let stick=null,cam={x:0,y:0};
 addEventListener('keydown',e=>{
-  if(e.code==='Escape'){if(!paused)pause();else if($('card').textContent.startsWith('Paused'))close();return}
+  if(e.code==='Escape'){if(!paused)pause();else if($('modal').classList.contains('pboard')||$('card').textContent.startsWith('Paused'))close();return}
   if(paused)return;
   if(/^(Arrow|Space)/.test(e.code))e.preventDefault();
   keys.add(e.code);if(e.repeat)return;
@@ -514,7 +515,7 @@ function drawDeer(d){
   line(x+dir*17,y-36,x+dir*13,y-46,'#e0d0a8',2);line(x+dir*15,y-42,x+dir*21,y-47,'#e0d0a8',2);
 }
 function drawEntity(e){
-  const p=iso(e.x,e.y);
+  const p=isoPx(e.x,e.y);
   if(e===horse)return drawHorse();
   if(e===P){if(P.riding){drawHorse();drawMan(P,p.x,p.y-20,'#7b2b22','#8a6a44',true)}else drawMan(P,p.x,p.y,'#7b2b22','#8a6a44');return}
   if(deer.includes(e))return drawDeer(e);
@@ -527,16 +528,19 @@ function drawEntity(e){
 }
 /* the camera glides after whatever it is watching; a long jump cuts, behind a quick fade */
 let camX=null,camY=0,camT=0;
+/* where a figure lands on screen, rounded to a whole screen pixel: the camera uses the same rounding, so your rider does not shiver against the ground */
+const snapPx=v=>{const px=(window.DPR||1)*Z;return Math.round(v*px)/px},isoPx=(x,y)=>{const p=iso(x,y);p.x=snapPx(p.x);p.y=snapPx(p.y);return p};
 function follow(){
-  const at=camFocus||P,pi=iso(at.x,at.y),tx=pi.x,ty=pi.y-20,t=performance.now(),dt=Math.min((t-camT)/1000,.05);camT=t;
+  const at=camFocus||P,pi=iso(at.x,at.y),tx=pi.x,ty=pi.y-20,t=last,dt=clamp((t-camT)/1000,0,.05);camT=t;
   if(camX===null||Math.hypot(tx-camX,ty-camY)>700){if(camX!==null)fadeCut();camX=tx;camY=ty}
   else{const k=1-Math.exp(-dt*(camFocus?3.6:11));camX+=(tx-camX)*k;camY+=(ty-camY)*k}
-  const px=(window.DPR||1)*Z;/* whole screen pixels, so the ground and the things on it move together */cam.x=Math.round(camX*px)/px;cam.y=Math.round(camY*px)/px;
+  /* whole screen pixels, so the ground and the things on it move together */
+  cam.x=snapPx(snapPx(tx)-snapPx(tx-camX));cam.y=snapPx(snapPx(pi.y)-snapPx(pi.y-camY));
 }
 function fadeCut(){const f=$('fade');if(f?.animate)f.animate([{opacity:1},{opacity:1,offset:.2},{opacity:0}],{duration:520,easing:'ease-out'})}
 function render(){
   follow();
-  rect(0,0,W,H,'#1a100a');
+  if(shake>.3)rect(0,0,W,H,'#1a100a');/* a jolt can show a sliver past the ground */
   g.save();g.translate(W/2,H/2);g.scale(Z,Z);g.translate(-cam.x,-cam.y);
   drawGround();
   for(const p of fx)if(p.k==='body'){const q=iso(p.x,p.y);ell(q.x,q.y,19,7,'#5e140c99');ell(q.x-2,q.y-4,14,6,p.c);ell(q.x+13,q.y-5,5,4,'#d9a577')}
@@ -556,7 +560,7 @@ function render(){
   g.restore();
   // night
   const night=clamp(Math.max((time-17.5)/3,(7-time)/2),0,1);
-  if(time>16&&time<20){rect(0,0,W,H,`rgba(255,110,30,${.16*(1-Math.abs(time-18)/2)})`)}
+  if(time>16&&time<20){rect(0,0,W,H,`rgba(255,120,60,${.06*(1-Math.abs(time-18)/2)})`)}
   if(night){const key=Math.round(night*200)+'|'+W+'|'+H+'|'+Z;if(key!==shadeKey){shadeKey=key;shadeFill=g.createRadialGradient(W/2,H/2,60*Z,W/2,H/2,420*Z);shadeFill.addColorStop(0,`rgba(12,18,48,${night*.2})`);shadeFill.addColorStop(1,`rgba(12,18,48,${night*.68})`)}rect(0,0,W,H,shadeFill)}
   if(steady){rect(0,0,W,H,'rgba(150,80,20,.3)');g.strokeStyle='#d8321c';g.lineWidth=3;
     for(const m of marks){const p=iso(m.x,m.y),x=(p.x-cam.x)*Z+W/2,y=(p.y-24-cam.y)*Z+H/2;g.beginPath();g.moveTo(x-9,y-9);g.lineTo(x+9,y+9);g.moveTo(x+9,y-9);g.lineTo(x-9,y+9);g.stroke()}}
@@ -615,9 +619,13 @@ setInterval(()=>{if(!paused&&P.hp>0)save()},8000);
 <script src="trees.js"></script>
 <script src="roads.js"></script>
 <script src="train.js"></script>
+<script src="layout.js"></script>
 <script src="vary.js"></script>
 <script src="interior.js"></script>
 <script src="river.js"></script>
+<script src="boardmenu.js"></script>
+<script src="mockhud.js"></script>
+<script src="camps.js"></script>
 <script src="fast.js"></script>
 </body>
 </html>

@@ -250,7 +250,7 @@ const _die=die;die=function(){die2();_die()};
 
 /* ----- scenery ----- */
 const DECOR=[{k:'tower',x:27.5,y:28.5},{k:'mill',x:47.5,y:42.5},{k:'barrel',x:34.6,y:33.4},{k:'barrel',x:34.6,y:34},{k:'barrel',x:43.5,y:33.5},
-  ...[0,1,2,3,4,5].map(i=>({k:'grave',x:49.3+(i%3),y:31.5+(i>2?1.4:0)})),...[0,1,2,3].map(i=>({k:'fence',x:44.5+i,y:44.2}))];
+  ...[0,1,2,3,4,5].map(i=>({k:'grave',x:49.3+(i%3),y:31.5+(i>2?1.4:0)})),...[0,1,2,3].map(i=>({k:'fence',x:48.8+i,y:33.8}))];
 for(const d of DECOR){const i=(d.y|0)*N+(d.x|0);props[i]=undefined;solid[i]=d.k==='fence'?0:1}
 function drawDecor(d){
   const p=iso(d.x,d.y);g.save();g.translate(p.x,p.y);

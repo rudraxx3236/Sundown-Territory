@@ -184,7 +184,7 @@ function drawRoom(){
   if(talk){const e=talk.p,[X,Y]=at(e.x,e.y,e.seated?52:66);g.font="14px 'Zilla Slab',serif";const tw=g.measureText(talk.s).width+18;shape([X-tw/2,Y-26,X+tw/2,Y-26,X+tw/2,Y-4,X+5,Y-4,X,Y+3,X-5,Y-4,X-tw/2,Y-4],'#f8edd2','#2b1b12',1.6);g.fillStyle='#2b1b12';g.textAlign='center';g.fillText(talk.s,X,Y-11)}
   g.restore();
   /* phones have no clear space for a name between the dials and the room */
-  if(!narrow){const ty=Math.max(92,H*.12);g.textAlign='center';g.font="22px Rye,serif";g.fillStyle='#000';g.fillText(R.title,W/2+2,ty+2);g.fillStyle='#ffd77a';g.fillText(R.title,W/2,ty);}
+  if(!narrow){const ty=Math.max(92,H*.12,window.HUD_TOP||0);g.textAlign='center';g.font="22px Rye,serif";g.fillStyle='#000';g.fillText(R.title,W/2+2,ty+2);g.fillStyle='#ffd77a';g.fillText(R.title,W/2,ty);}
   if(fade>0)rect(0,0,W,H,`rgba(10,6,4,${Math.min(1,fade)})`);
 }
 

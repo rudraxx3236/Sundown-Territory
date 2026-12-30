@@ -61,27 +61,26 @@ const near2=(list,x,y,r,f=o=>o)=>list.some(o=>{const p=f(o);return p&&Math.abs(p
 /* places that must stay open: hideouts, traders, legends, buried maps and story spots */
 const KEEP=[...HIDEOUTS.map(o=>[o,10]),...FIXED.map(f=>[f.p,6]),...LEGENDS.map(o=>[o,6]),...MARKS.flatMap(m=>[[m,5],[{x:m.dig[0],y:m.dig[1]},4]]),
   [CELLAR,8],...MEDALS.map(o=>[o,4]),[TATE,7],[BOYD,7],[GHOST,12],[RANCH,9],[{x:150.5,y:108.5},5]];
-function clearPlot(x,y){
-  if(x<6||y<6||x>N-10||y>N-10||Math.abs(y+1.5-RAIL)<6)return false;
-  for(let j=y-1;j<y+5;j++)for(let i=x-1;i<x+4;i++){const n=j*N+i;if(solid[n]===2||[3,4,5,9].includes(tile[n]))return false;
-    if(Math.abs(j-36)<4||Math.abs(j-143)<2)return false}
-  const cx=x+1.5,cy=y+1.5;
-  if(KEEP.some(([o,r])=>Math.abs(o.x-cx)<r&&Math.abs(o.y-cy)<r))return false;
-  return !(near2(SCENE,cx,cy,3)||near2(EXTRAS,cx,cy,3)||near2(SITES,cx,cy,4)||near2(PEOPLE,cx,cy,3,p=>p.spot)||near2(Q.filter(q=>q.items).flatMap(q=>q.items),cx,cy,4,i=>({x:i[0],y:i[1]}))
-    ||near2(Q.filter(q=>q.at),cx,cy,12,q=>({x:q.at[0],y:q.at[1]}))||near2(CAMPS,cx,cy,8)||near2(CACHES,cx,cy,4,i=>({x:i[0],y:i[1]})));
+/* houses stand in rows that face a street: the back lane, the main street, then the south side */
+function slotOk(x,y){
+  if(x<5||x>N-9||y<6||y>N-9)return false;
+  for(let j=y;j<y+4;j++)for(let i=x-1;i<x+4;i++){const n=j*N+i;if(solid[n]===2||(j<y+3&&i>=x&&i<x+3&&[3,4,5,9].includes(tile[n])))return false}
+  const cx=x+1.5,cy=y+1.5,at=(a,b,r)=>Math.abs(a-cx)<r&&Math.abs(b-cy)<r;
+  return !(KEEP.some(([o,r])=>at(o.x,o.y,Math.min(r,4)))||PEOPLE.some(p=>p.spot&&at(p.spot.x,p.spot.y,2.3))||SITES.some(o=>at(o.x,o.y,2.5))||DECOR.some(o=>at(o.x,o.y,2.5))
+    ||SCENE.some(o=>(o.k==='well'||o.k==='stall'||o.k==='name')&&at(o.x,o.y,2))||CAMPS.some(c=>at(c.x,c.y,5))||CACHES.some(c=>at(c[0],c[1],2.5))
+    ||Q.some(q=>(q.at&&at(q.at[0],q.at[1],3))||(q.items&&q.items.some(i=>at(i[0],i[1],2.5)))));
 }
 const NEWNAMES=['Abel','Birdie','Cyrus','Dora','Eli','Fern','Grady','Ida','Jonah','Kate','Levi','Mabel','Nate','Opal','Pearl','Ransom','Sadie Mae','Thad','Una','Virgil','Willa','Emmett','Hazel','Josiah','Minnie','Orson','Ruth','Silvie','Amos','Bess'];
 let who=0;
 TOWNSPOTS.forEach((t,ti)=>{
-  const spots=[];
-  for(let j=-24;j<=22;j+=2)for(let i=-24;i<=22;i+=2){const d=Math.hypot(i,j*1.3);if(d>9&&d<30)spots.push([d+hash(i+40,j+40,ti+71)*9,Math.round(t.x+i),Math.round(t.y+j)])}
-  spots.sort((a,b)=>a[0]-b[0]);
+  const south=ti<2?3:4,slots=[[10,-6],[-14,-6],[19,-6],[-5,-14],[3,-14],[-10,-14],[8,-14],[-15,-14],[13,-14],[-5,south],[-14,south],[10,south],[15,south],[19,south]];
   let made=0;
-  for(const[,x,y]of spots){
-    if(made>=5)break;if(!clearPlot(x,y))continue;
+  for(const[dx,dy]of slots){
+    const x=t.x+dx,y=t.y+dy;if(made>=10||!slotOk(x,y))continue;
     const[wall,roof]=PAINT[(ti*3+made*2+1)%PAINT.length],sign=made===0?SHOPS[ti]:'';
+    for(const list of[SCENE,EXTRAS])for(let i=list.length-1;i>=0;i--){const o=list[i];if(o.x>x&&o.x<x+3&&o.y>y&&o.y<y+3)list.splice(i,1)}
     const b=raise(x,y,3,3,38+(made*7+ti*5)%26,wall,roof,sign,'house');BUILT.push({b,t,sign});made++;
-    for(let k=0;k<(made<4?2:0);k++){const px=x+.5+k*2,py=y+4.3;if(free(px,py,.35)){npc(NEWNAMES[who%NEWNAMES.length],px,py,who+ti,{town:t});who++}}
+    for(let k=0;k<(made<4?2:0);k++){const px=x+.5+k*2,py=y+4.3;if(free(px,py,.35)&&tAt(px,py)!==4){npc(NEWNAMES[who%NEWNAMES.length],px,py,who+ti,{town:t});who++}}
   }
 });
 chunks.clear();
@@ -91,19 +90,18 @@ function detail(k,x,y,block){
   if(!free(x,y,.3)||tAt(x,y)===4||near2(DETAILS,x,y,.9)||near2(PEOPLE,x,y,.9,p=>p.spot))return false;
   if(block)solid[(y|0)*N+(x|0)]=1;DETAILS.push({k,x,y,v:(hash(x*3|0,y*3|0,83)*3|0)});return true;
 }
+/* every object belongs to the building it stands beside */
 BUILT.forEach(({b,sign},i)=>{
   const{x,y}=b;
-  detail(['barrels','crates','sacks'][i%3],x+3.5,y+1.5,true);
-  detail(['pots','mailbox','cat','pots','dog'][i%5],x+.4,y+3.5);
-  if(sign==='SMITHY')detail('anvil',x+2.6,y+4.4);
-  if(sign==='BAKERY')detail('bench2',x+2.6,y+3.7);
-  if(i%5===2)detail('campfire',x-1.5,y+2.5);
-  if(i%5===4)detail('windmill',x-1.5,y+.5,true);
+  if(sign){detail(['barrels','crates','sacks'][i%3],x+3.5,y+1.5,true)}
+  detail(sign?'pots':['pots','mailbox','pots','cat','mailbox','dog'][i%6],x+.4,y+3.5);
+  if(sign==='SMITHY')detail('anvil',x+2.6,y+3.7);
+  if(sign==='BAKERY'||sign==='HOTEL')detail('bench2',x+2.6,y+3.7);
 });
 TOWNSPOTS.forEach((t,i)=>{
-  detail('windmill',t.x+13.5,t.y+9.5,true)||detail('windmill',t.x-14.5,t.y+9.5,true);
-  for(const[dx,dy]of[[-7,4],[8,4],[-6,-5],[7,-5]])detail('post',t.x+dx+.5,t.y+dy+.5);
-  detail('cat',t.x-5.5,t.y-3.5);detail('dog',t.x+5.5,t.y+4.5);
+  detail('windmill',t.x+17.5,t.y+6.5,true)||detail('windmill',t.x-17.5,t.y+6.5,true);
+  if(i>1)for(const dx of[-16,-8,8,16])for(const dy of[-1.5,2.5])detail('post',t.x+dx+.5,t.y+dy);
+  detail('cat',t.x-5.5,t.y-2.5);detail('dog',t.x+5.5,t.y+3.5);
 });
 
 function paintBit(k,v){

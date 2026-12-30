@@ -1,8 +1,8 @@
 'use strict';
 /* Sundown Territory: the railway and the living world. */
 const STATIONS=[{n:'Sundown',x:42},{n:'Iron Creek',x:87}];
-raise(40,45,4,3,48,'#8a3c2c','#33424a','DEPOT','depot');
-raise(85,45,4,3,48,'#8a3c2c','#33424a','DEPOT','depot');
+raise(40,46,4,2,48,'#8a3c2c','#33424a','DEPOT','depot');
+raise(85,46,4,2,48,'#8a3c2c','#33424a','DEPOT','depot');
 const CARS=['engine','tender','coach','express','box','caboose'],GAP=3.1;
 cars=()=>CARS.map((k,i)=>({x:train.x-i*GAP,y:RAIL+.5,i,k}));
 express=()=>cars()[3];
