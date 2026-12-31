@@ -39,11 +39,55 @@ function actArm(act,ap,side,at,bob){
   return null;
 }
 
+/* ----- what you do with your own hands: e.emo is {k:what, u:how far through, 0 to 1} ----- */
+const KNEEL={pick:9,dig:8,stab:5};
+function emoPose(e){
+  const m=e.emo;if(!m)return{drop:0,lean:0};
+  const env=clamp(Math.min(m.u*4,(1-m.u)*4),0,1),u=m.u;
+  return{drop:(KNEEL[m.k]||0)*env,lean:m.k==='pick'||m.k==='dig'?7*env:m.k==='stab'?9*Math.sin(u*3.14):m.k==='throw'?(u<.45?-4*u/.45:8*Math.sin((u-.45)/.55*3.14)-4*(1-u)/.55):m.k==='cast'?(u<.4?-3:3)*env:0};
+}
+function emoArm(e,side,at,bob){
+  const m=e.emo,u=m.u,k=m.k,env=clamp(Math.min(u*4,(1-u)*4),0,1),mix=(a,b,t)=>at(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t+bob),
+    rest=[0,side*10,16],elbow=[1,side*10,23];
+  const to=(el,hd,prop,t=env)=>[mix(elbow,el,t),mix(rest,hd,t),prop];
+  if(k==='drink'||k==='whisk'||k==='coffee'||k==='eat'||k==='smoke'){
+    if(side<0)return null;
+    const chew=k==='eat'?Math.max(0,Math.sin(u*19))*4:k==='coffee'?Math.sin(u*9)*1.5:0,hi=k==='smoke'?Math.sin(clamp(u*1.6,0,1)*3.14):1;
+    return to([6,11,26+hi*3],[7,2,28+hi*9-chew],h=>{
+      if(k==='drink'||k==='whisk'){g.save();g.translate(h.x,h.y);g.rotate(-.8*env);shape([-2.6,-7,2.6,-7,2.6,3,-2.6,3],k==='drink'?'#c8382a':'#9a6a20');shape([-1.1,-10.5,1.1,-10.5,1.1,-7,-1.1,-7],'#d8c8a0');line(-1.4,-5,-1.4,1,'#fff8',1);g.restore()}
+      else if(k==='coffee'){shape([h.x-3.5,h.y-4,h.x+3.5,h.y-4,h.x+3,h.y+2,h.x-3,h.y+2],'#d8d0c0');line(h.x-3,h.y-4,h.x+3,h.y-4,'#4a2a14',1.6);ell(h.x+Math.sin(now*5),h.y-8,1.6,2.4,'#fff6')}
+      else if(k==='eat'){line(h.x,h.y,h.x+4,h.y-3,'#f0e6d0',2);blob(h.x+6,h.y-4.5,3.6,3,'#a84a28')}
+      else{line(h.x,h.y,h.x+5,h.y-2,'#e8e0d0',1.6);ell(h.x+5.4,h.y-2.2,1.2,1.2,'#ff8a20')}
+    });
+  }
+  if(k==='pick'){const tug=Math.sin(clamp((u-.4)*4,0,1)*3.14)*5;
+    return side>0?to([10,9,17],[14,4,5+tug],u>.5?h=>{line(h.x,h.y,h.x+1,h.y-7,'#4a7a2a',1.4);ell(h.x+1,h.y-7,2.2,2.2,'#f4ecc0')}:null):to([6,-9,16],[9,-4,11])}
+  if(k==='dig'){const s=Math.sin(u*19)*4;
+    return to([7,side*8,20],[12+s*.6,side*3,(side>0?17:12)+s],side>0?h=>{const t=at(21+s,0,Math.max(1,3+s));line(h.x,h.y,t.x,t.y,'#7a5228',2.4);shape([t.x-4,t.y-2,t.x+4,t.y-2,t.x+2.5,t.y+4,t.x-2.5,t.y+4],'#8a8a92');if(s<-2)for(let i=0;i<4;i++)ell(t.x+i*3-4,t.y-6-i%2*4,1.4,1.4,'#8a5a30')}:null)}
+  if(k==='stab'){if(side<0)return to([10,-7,28],[17,-4,31]);
+    const t=u<.4?u/.4:1,x=u<.4?-2+t*2:clamp((u-.4)*6,0,1)*18;
+    return to([2+x*.4,11,30],[x+2,6,30],h=>{const b=at(x+13,5,29+bob);line(h.x,h.y,(h.x*2+b.x)/3,(h.y*2+b.y)/3,'#4a2a14',3);line((h.x*2+b.x)/3,(h.y*2+b.y)/3,b.x,b.y,'#e8eef8',2.2)})}
+  if(k==='throw'){if(side<0)return to([9,-10,30],[16,-8,33]);
+    const w=clamp(u/.45,0,1),r=clamp((u-.45)/.3,0,1),f=-10*w+26*r,h=30+18*w-22*r*r;
+    return to([f*.4,13,34+w*6-r*8],[f,9,h],u<.55?q=>{limb(q.x,q.y+2,q.x-2,q.y-9,'#c83222',3.6);line(q.x-2,q.y-9,q.x-1,q.y-13,'#d8c8a0',1);ell(q.x-1,q.y-14,2,2,'#ffd040')}:null)}
+  if(k==='lasso'){if(side<0)return to([5,-10,24],[10,-7,23]);
+    const a=u*19,spin=u<.65,hx=3+Math.cos(a)*3,hy=10+Math.sin(a)*3;
+    return to([1,13,40],spin?[hx,hy,49]:[16,8,34],h=>{g.strokeStyle='#d8b070';g.lineWidth=1.8;g.beginPath();
+      if(spin)g.ellipse(h.x+Math.cos(a)*5,h.y-6,15,6,0,0,7);else{const t=at(18+(u-.65)*90,4,26+bob);g.moveTo(h.x,h.y);g.quadraticCurveTo((h.x+t.x)/2,h.y-12,t.x,t.y);g.moveTo(t.x+9,t.y);g.ellipse(t.x,t.y,9,5,0,0,7)}g.stroke()})}
+  if(k==='draw'){return side>0?to([0,11,24],[u<.5?1:13,9,u<.5?17:27],h=>{if(u>.35)limb(h.x,h.y,h.x+(at(20,9,27).x-at(13,9,27).x),h.y+(at(20,9,27).y-at(13,9,27).y),'#3a3a44',2.6)},1):null}
+  if(k==='cast'||k==='fish'){const swing=k==='cast'?(u<.45?-u/.45:-1+clamp((u-.45)/.25,0,1)*1):0,tug=k==='fish'&&m.bite?Math.sin(now*30)*2.5:Math.sin(now*2)*.6;
+    return[at(5,side*9,23+bob),at(side>0?11:8,side*2,(side>0?26:20)+bob-swing*8),side>0?h=>{const t=at(30+swing*34,3,46+bob+tug-Math.abs(swing)*4);g.strokeStyle='#6a4420';g.lineWidth=2;g.beginPath();g.moveTo(h.x,h.y);g.quadraticCurveTo((h.x+t.x)/2,(h.y+t.y)/2-5,t.x,t.y+(m.bite?4:0));g.stroke();ell(h.x+1,h.y+2,2,2,'#8a8a92');
+      /* remembered so the fishing line can start at the tip */
+      e.rod={x:t.x,y:t.y+(m.bite?4:0)}}:null];
+  }
+  return null;
+}
+
 /* ----- people ----- */
 const WOMEN=/^(Birdie|Dora|Fern|Ida|Kate|Mabel|Opal|Pearl|Sadie|Sadie Mae|Una|Willa|Hazel|Minnie|Ruth|Silvie|Bess|Hattie|Mae|Marge|Ada|Nell|Rosa|Tess|Vera|Perl|Ines|Lil|Clara|June|Lottie|Etta)( |$)|^(Mrs|Widow|Miss|Ma|Aunt|Granny) /;
 drawMan=function(e,x,y,coat,hat,seated){
   if(e===P){coat=COATS[P.coat][1];hat=HATS[P.hatc][1]}
-  const amp=seated?0:gait(e),run=e===P?(e.run||0):e.run?1:e.alert?.4:0,breath=Math.sin(now*2.2+(e._p||0))*.7*(1-amp),bob=seated?0:Math.abs(Math.cos(e.walk))*(2.2+1.8*run)*amp-breath;
+  const amp=seated?0:gait(e),run=e===P?(e.run||0):e.run?1:e.alert?.4:0,breath=Math.sin(now*2.2+(e._p||0))*.7*(1-amp),emo=emoPose(e),bob=seated?0:Math.abs(Math.cos(e.walk))*(2.2+1.8*run)*amp-breath-emo.drop;
   const k=rig(e,x,y,e.face);let at=k.at;const hurt=e.hurt>0,c=hurt?'#ffffff':coat,dk=hurt?'#ddd':shade(coat,-.28),hh=hurt?'#fff':hat;
   const kick=Math.max(0,(e.kick||0)-now)*40,armed=e===P||(foes.includes(e)&&e.alert);
   if(!seated&&!e.tumble)shadow(x,y,11,5);
@@ -58,7 +102,7 @@ drawMan=function(e,x,y,coat,hat,seated){
     let hip,knee,foot,toe;
     if(e.tumble){hip=at(-1,side*4,15);knee=at(9,side*5,23);foot=at(3,side*5,10);toe=at(8,side*5,9)}
     else if(seated){hip=at(0,side*4,15);knee=at(7,side*11,8);foot=at(5,side*12,-6);toe=at(10,side*12,-7)}
-    else{const t=e.walk+ph,f=Math.sin(t)*(8+4.5*run)*amp,l=Math.max(0,Math.cos(t))*(5+5*run)*amp;hip=at(0,side*3.8,15+bob);foot=at(f,side*4,2+l);knee=at(f*.5+2+l*.5,side*3.9,(15+bob+2+l)/2);toe=at(f+5,side*4,1+l)}
+    else{const t=e.walk+ph,f=Math.sin(t)*(8+4.5*run)*amp,l=Math.max(0,Math.cos(t))*(5+5*run)*amp;hip=at(0,side*3.8,15+bob);foot=at(f,side*4,2+l);knee=at(f*.5+2+l*.5+emo.drop*(side<0?.9:.3),side*3.9,Math.max(2,(15+bob+2+l)/2));toe=at(f+5,side*4,1+l)}
     k.add((hip.d+foot.d)/2-3,()=>{limb(hip.x,hip.y,knee.x,knee.y,col,5.8);limb(knee.x,knee.y,foot.x,foot.y,col,4.9);
       line(hip.x-1.6,hip.y,knee.x-1.5,knee.y,'#c8d0e82a',.8);line(knee.x+1.5,knee.y,foot.x+1.3,foot.y,'#1c0c0444',.9);limb(foot.x,foot.y,toe.x,toe.y,'#4a2a16',4.5);
       line(foot.x,foot.y,(foot.x+knee.x)/2,(foot.y+knee.y)/2,'#5a3418',4.8);line(hip.x,hip.y,knee.x,knee.y,'#ffffff22',1);
@@ -68,7 +112,7 @@ drawMan=function(e,x,y,coat,hat,seated){
       else line(knee.x-1.8,knee.y,knee.x+1.6,knee.y+.6,'#1c0c0455',.8)});
   }
   /* from the hips up: lean into the stride, flinch when hit, shift weight when standing */
-  {const low=at,lean=seated?0:(1.2+5*run)*amp-(hurt?3.5:0),sway=seated?0:Math.sin(now*.7+(e._p||0))*.9*(1-amp);
+  {const low=at,lean=seated?0:(1.2+5*run)*amp-(hurt?3.5:0)+emo.lean,sway=seated?0:Math.sin(now*.7+(e._p||0))*.9*(1-amp);
     at=(f,r,h)=>{const u=clamp((h-15)/24,0,1.25);return low(f+lean*u,r+sway*u,h)}}
   const box3=(df,w,h0,h1,w1)=>[-df,df].flatMap(f=>[at(f,-w,h0+bob),at(f,w,h0+bob),at(f,-w1,h1+bob),at(f,w1,h1+bob)]);
   k.add(0,()=>{
@@ -122,7 +166,9 @@ drawMan=function(e,x,y,coat,hat,seated){
     const sw=Math.sin(e.walk+(side<0?Math.PI:0))*(7+5*run)*amp,
       hang=e.tumble?[[5,side*10,27],[10,side*6,21]]:seated?[[5,side*8,23],[12,side*4,20]]:[[sw*.45-run*amp,side*10.5,22+bob+run*amp*2],[sw+run*amp*3,side*(10-run*amp*2),15+bob+Math.abs(sw)*.3+run*amp*7]];
     const long=(e===P&&P.weapon)||e.kind==='rifle'||e.kind==='shotgun';
-    if(loading){
+    const own=e.emo?emoArm(e,side,at,bob):null;
+    if(own)[el,hd,prop]=own;
+    else if(loading){
       el=at(5,side*9,23+bob);hd=side>0?at(11,3,23+bob):at(10,-1,21+bob+Math.sin(now*19)*1.8);
       if(side>0){gunTip=at(long?26:18,-3,16+bob);if(long)stock=at(4,7,26+bob)}
     }else if(pose)[el,hd,prop]=pose;

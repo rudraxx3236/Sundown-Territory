@@ -181,11 +181,6 @@ const ridge=[];
   ridge.sort((a,b)=>(a.x+a.y)-(b.x+b.y));
 }
 /* The ground never moves, so it is painted once into screen-aligned tiles and copied each frame. */
-const EDGE=[];
-{const kindAt=(x,y)=>{const t=tile[clamp(y|0,1,N-2)*N+clamp(x|0,1,N-2)];return t===6?'snow':t===8?'red':t===2||t===7?'pine':'sand'};
-  for(let i=-48;i<N+48;i+=8)for(const q of[[[i,0],[i+8,0],[i+8,-48],[i,-48]],[[i,N],[i+8,N],[i+8,N+48],[i,N+48]],[[0,i],[0,i+8],[-48,i+8],[-48,i]],[[N,i],[N,i+8],[N+48,i+8],[N+48,i]]]){
-    const mx=(q[0][0]+q[1][0])/2,my=(q[0][1]+q[1][1])/2;EDGE.push({col:RANGE[kindAt(mx,my)].base,p:q.map(([x,y])=>iso(x,y))});
-  }}
 function paintRange(front,x0,y0,x1,y1){
   for(const r of ridge){
     if(r.front!==front)continue;
@@ -203,8 +198,7 @@ function bakeGround(tx,ty){
     const near=[[x0,y0],[x1,y0],[x0,y1],[x1,y1]].some(([ix,iy])=>{const x=iy/TH+ix/TW,y=iy/TH-ix/TW;return Math.min(x,y,N-x,N-y)<14});
     g.fillStyle='#6a5a40';g.fillRect(x0,y0,gSize,gSize);
     if(near){
-      for(const q of EDGE){const xs=q.p.map(p=>p.x),ys=q.p.map(p=>p.y);if(Math.max(...xs)<x0||Math.min(...xs)>x1||Math.max(...ys)<y0||Math.min(...ys)>y1)continue;
-        poly(q.p.flatMap(p=>[p.x,p.y]),q.col);g.strokeStyle=q.col;g.lineWidth=1.5;g.stroke()}
+      edgeGround();
       for(let y=Math.floor(y0/56)-1;y<=y1/56;y++)for(let x=Math.floor(x0/96)-1;x<=x1/96;x++){
         const a=hash(x,y,61),px=x*96+a*96,py=y*56+hash(x,y,62)*56;ell(px,py,26+a*34,9+hash(x,y,62)*12,a<.5?'#0000001c':'#ffffff14');
         for(let i=0;i<3;i++){const u=px+hash(x,y,63+i)*70-35,v=py+hash(x,y,70+i)*36-18;ell(u,v,3,1.8,i%2?'#ffffff44':'#2a160c66')}
@@ -218,7 +212,7 @@ function bakeGround(tx,ty){
       if(!ch){ch=makeChunk(cx,cy);chunks.set(key,ch);if(chunks.size>60)chunks.delete(chunks.keys().next().value)}
       g.drawImage(ch.c,ch.x,ch.y,ch.w,ch.h);
     }
-    if(near)paintRange(true,x0,y0,x1,y1);
+    if(near)rimFade(x0,y0,x1,y1),paintRange(true,x0,y0,x1,y1);
   }finally{g=main}
   return c;
 }

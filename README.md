@@ -87,6 +87,9 @@ The game always draws at the screen's full sharpness. Make sure hardware acceler
 | `vary.js` | Several looks for rocks, cactus, wagons, lamps, fences and other objects |
 | `interior.js` | Rooms you can walk into behind each door |
 | `rooms.js` | Textured floors and walls, window light, wall fittings and pets inside buildings |
+| `vista.js` | Mountains, the painted territory map and soft ground beyond the map edge |
+| `aaa.js` | Weapon wheel, sneaking and takedowns, plants and crafting, field guide, awards, photo mode |
+| `moves.js` | Action animations (eating, picking, digging, throwing, lasso, casting) and falling animals |
 | `river.js` | Rounded banks, glassy water, ducks, fish and lily pads |
 | `colour.js` | Clearer, richer colours |
 | `layout.js` | Where things are placed around towns and the map |

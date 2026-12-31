@@ -19,7 +19,7 @@ function setWeapon(i){
   if(i===P.weapon)return;if(!owned(i))return toast(WEAP[i].n+' is sold at the general store');
   P['c'+P.weapon]=P.clip;P.weapon=i;P.clip=P['c'+i];P.reload=0;steady=false;marks=[];beep(300,.07);toast(WEAP[i].n);
 }
-const swap=()=>{for(let k=1;k<WEAP.length;k++){const i=(P.weapon+k)%WEAP.length;if(owned(i))return setWeapon(i)}toast('Buy more guns at the general store')};
+let swap=()=>{for(let k=1;k<WEAP.length;k++){const i=(P.weapon+k)%WEAP.length;if(owned(i))return setWeapon(i)}toast('Buy more guns at the general store')};
 shoot=function(t){
   if(P.reload>0||P.cool>0||roll.t>0||fishing)return;
   if(!P.clip)return reload();
@@ -170,9 +170,7 @@ function journal(){
 function bigMap(){
   menu('<h2>The Territory</h2><canvas id="bm" width="864" height="864" style="width:100%;max-width:62vh;display:block;margin:auto;border:2px solid var(--ink)"></canvas><p style="font-size:14px">White: you · Yellow: objective · Red: outlaw camps · Green: caches · Brown: your horse</p>',[['Close',close]]);
   const c=$('bm').getContext('2d'),S=864/N,col=['#c08a52','#b57d49','#8f8a4e','#a9774c','#4f7f8a','#7b5433','#e4e8ec','#5c6440','#b5603c','#7d5232'];
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){c.fillStyle=col[tile[y*N+x]];c.fillRect(x*S,y*S,S,S)}
-  c.fillStyle='#3a2416';c.fillRect(0,RAIL*S+2,N*S,2);
-  for(const b of buildings)c.fillRect(b.x*S,b.y*S,b.w*S,b.h*S);
+  c.drawImage(mapSheet(col,S),0,0,864,864,0,0,864,864);
   const dot=(x,y,f,r=5)=>{c.fillStyle=f;c.beginPath();c.arc(x*S,y*S,r,0,7);c.fill()};
   c.font='700 17px serif';c.textAlign='center';
   for(const k of CAMPS){dot(k.x,k.y,'#9c2f1f');c.fillStyle='#1c0d06';c.fillText(k.n,k.x*S,k.y*S-9)}
@@ -301,7 +299,7 @@ function groundDetails(){
   g.strokeStyle='#4a2e1c';g.lineWidth=5;g.beginPath();for(let x=0;x<N;x+=.5){const a=iso(x,RAIL+.15);if(Math.abs(a.x-cx)>W/Z/2+80||Math.abs(a.y-cam.y)>H/Z/2+80)continue;const b=iso(x,RAIL+.85);g.moveTo(a.x,a.y);g.lineTo(b.x,b.y)}g.stroke();
   for(const o of[.3,.7]){const a=iso(0,RAIL+o),b=iso(N,RAIL+o);line(a.x,a.y,b.x,b.y,'#9a9490',2.5)}
   CACHES.forEach(([x,y],i)=>{if(!(P.tre>>i&1)){const p=iso(x+.5,y+.5);line(p.x-7,p.y-4,p.x+7,p.y+4,'#5a2410',3);line(p.x+7,p.y-4,p.x-7,p.y+4,'#5a2410',3)}});
-  if(fishing){const p=iso(P.x,P.y),q=iso(riverX(P.y),P.y),dx=q.x-p.x,dy=q.y-p.y,m=Math.hypot(dx,dy)||1,tx=p.x+dx/m*55,ty=p.y+dy/m*55+(fishing.bite>0?Math.sin(now*30)*3:0);line(p.x,p.y-42,tx,ty,'#eee8',1);ell(tx,ty,3,3,'#d8321c')}
+  if(fishing){const p=iso(P.x,P.y),q=iso(riverX(P.y),P.y),dx=q.x-p.x,dy=q.y-p.y,m=Math.hypot(dx,dy)||1,tx=p.x+dx/m*55,ty=p.y+dy/m*55+(fishing.bite>0?Math.sin(now*30)*3:0);const r=P.rod||{x:p.x,y:p.y-42};line(r.x,r.y,tx,ty,'#eee8',1);ell(tx,ty,3,3,'#d8321c')}
 };
 const _render=render;render=function(){
   _render();

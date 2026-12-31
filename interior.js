@@ -232,6 +232,11 @@ const _intIn=interaction;interaction=function(){
     return null;
   }
   const a=_intIn();if(P.riding||aboard)return a;
+  /* someone loitering in a doorway never stops you going in */
+  if(a&&/^Greet\b/.test(a.text)){
+    const b=buildings.find(b=>(b.use==='house'||b.use==='depot'||b.sign==='CHAPEL'||{bank:1,assay:1,bait:1,shack:1}[b.use])&&dist(P,b.door)<1.2);
+    if(b){const fn={bank:bankMenu,assay:assayShop,bait:baitShop,shack}[b.use]||null;return{text:b.use==='house'?'Go inside':'Enter '+b.sign.toLowerCase(),fn:()=>enter(b,fn)}}
+  }
   if(!a){const c=buildings.find(b=>b.sign==='CHAPEL'&&dist(P,b.door)<1.5);return c?{text:'Enter chapel',fn:()=>enter(c)}:null}
   if(!DOOR.test(a.text))return a;
   const b=buildings.filter(b=>dist(P,b.door)<1.6).sort((x,y)=>dist(x.door,P)-dist(y.door,P))[0];
