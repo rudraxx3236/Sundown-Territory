@@ -115,6 +115,8 @@ function paintFront(ms){
   puff(337,438,13,'255,200,90',.55);
   puff(885,262,120,'255,140,60',.07+Math.sin(t*.5)*.025);
   c.globalAlpha=1;c.globalCompositeOperation='source-over';
+  /* dusk: the whole picture turned well down, so the sign stands out */
+  c.setTransform(1,0,0,1,0,0);c.fillStyle='rgba(14,6,12,.5)';c.fillRect(0,0,pw,ph);
   if(!tall){c.setTransform(d,0,0,d,0,0);const g=c.createLinearGradient(0,0,w*.5,0);g.addColorStop(0,'rgba(18,8,6,.6)');g.addColorStop(.5,'rgba(18,8,6,.28)');g.addColorStop(1,'rgba(18,8,6,0)');c.fillStyle=g;c.fillRect(0,0,w*.5,h)}
   if(!still)requestAnimationFrame(paintFront);
 }

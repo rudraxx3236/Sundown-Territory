@@ -16,7 +16,7 @@ body:has(#modal.board) #prompt{visibility:hidden}
 #modal.board #card>h1,#modal.board #card>h2{width:100%;margin:0 0 4px;padding:0 6px 10px;font:400 29px/1.15 'Rye',serif;color:#f6e2ae;text-align:center;letter-spacing:.02em;text-transform:none;
   text-shadow:0 2px 0 #b9853e,0 4px 0 #3a1c0a,0 7px 10px #000a;border:0;background:linear-gradient(90deg,#0000,#e0a85a 30%,#e0a85a 70%,#0000) bottom/100% 2px no-repeat}
 #modal.board #card>.sheet,#modal.board #card>p,#modal.board #card>dl,#modal.board #card>div:not(.grid):not(#binds):not(.sheet),#modal.board #card .sub{box-sizing:border-box;width:100%;padding:0 8px;font-size:15px;color:#3a1e0c;
-  border:12px solid transparent;border-image:url(hud/slip.webp) 26 fill / 12px stretch;filter:drop-shadow(0 4px 4px #0008)}
+  border:12px solid transparent;border-image:url(hud/slip.webp) 26 fill / 12px stretch;box-shadow:0 4px 8px #0006}
 #modal.board #card .sheet>:first-child{margin-top:0}#modal.board #card .sheet>:last-child{margin-bottom:0}
 #modal.board #card .sheet p{margin:7px 0}
 /* ----- planks ----- */
@@ -26,7 +26,7 @@ body:has(#modal.board) #prompt{visibility:hidden}
 #modal.board #card button::before,#modal.board #card button::after{content:'';position:absolute;top:50%;margin-top:-4px;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8d2a0,#8a6a3c 55%,#2b1a0c);box-shadow:0 1px 2px #000a;pointer-events:none}
 #modal.board #card button::before{left:9px}#modal.board #card button::after{right:9px}
 #modal.board #card button:not(:disabled):hover,#modal.board #card button:not(:disabled):focus-visible,#modal.board #card button.go{color:#3b1d0c;text-shadow:0 1px 0 #fff6;
-  background:url(hud/slip.webp) center/100% 100%!important;border-color:transparent!important;box-shadow:none;filter:drop-shadow(0 6px 7px #000a);translate:0 -1px}
+  background:url(hud/slip.webp) center/100% 100%!important;border-color:transparent!important;box-shadow:0 6px 9px #0008;translate:0 -1px}
 #modal.board #card button:not(:disabled):hover,#modal.board #card button:not(:disabled):focus-visible{color:#8a2414}
 #modal.board #card button:not(:disabled):active{translate:0 1px}
 #modal.board #card button:disabled{opacity:.45;cursor:default}
@@ -46,7 +46,7 @@ body:has(#modal.board) #prompt{visibility:hidden}
 #modal.board.pause #card>button.go{min-height:58px;font-size:23px}
 #modal.board.pause #card>button.wide{grid-column:span 6}
 #modal.board.pause #card>button.low{grid-column:span 6;min-height:36px;padding:2px 22px;font:700 13.5px/1 'HudCond','Zilla Slab',sans-serif;text-transform:uppercase}
-#modal.board #card>p.county,#modal.board #card>p.speed{padding:0;border:0;filter:none;text-align:center;font:700 11.5px/1.3 'HudCond','Zilla Slab',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#e8c99a}
+#modal.board #card>p.county,#modal.board #card>p.speed{padding:0;border:0;box-shadow:none;text-align:center;font:700 11.5px/1.3 'HudCond','Zilla Slab',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#e8c99a}
 #modal.board #card>p.county{margin:-8px 0 0}
 #modal.board #card>p.speed{letter-spacing:.06em}
 </style>`);
@@ -55,6 +55,9 @@ body:has(#modal.board) #prompt{visibility:hidden}
 const ROWS=[[/^Back to/,'go'],[/^Map$/],[/^Journal$/],[/^Quests$/],[/^Satchel/,'','Satchel'],[/^Story so far/],[/^Controls$/],
   [/^Difficulty/,'wide'],[/^Volume/,'wide'],[/^Sound/,'wide'],[/^Main menu/,'wide'],
   [/^Full screen/,'low'],[/^Zoom in/,'low'],[/^Zoom out/,'low'],[/^Speed test/,'low','Speed test']];
+
+/* fetch the parchment before the first menu needs it */
+new Image().src='hud/slip.webp';
 
 const fit=()=>$('modal').style.setProperty('--gs',clamp(Math.min(innerWidth/560,(innerHeight-16)/520),.6,1.35).toFixed(3));
 addEventListener('resize',fit);

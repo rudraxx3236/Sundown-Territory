@@ -267,7 +267,7 @@ function epilogue(){
     sLine('nar',P.vane===1?'Colonel Vane rode east in irons, still explaining to anyone near that there had been a misunderstanding.':'They found Colonel Vane on the ties at first light. Nobody asked many questions. A few were saved for you.',vane),
     sLine('nar',P.ledger===1?'Inspector Holt took the ledger to court. It was a slow year, and at the end of it nine men with fine hats went to prison.':'The names stayed nailed to every door in the territory. Sheriffs left in the night. Juries were not required.',P.ledger===1?holt:clara),
     sLine('nar',P.crane===2?'Grass came up slowly behind the chapel, where Silas Crane was laid with no marker.':'Some say a grey-haired man with a scar mends fences up north now, and does not care to talk about paper.',CHAPEL),
-    sLine('nar',P.honor>=40?'The pass was never dammed. Mateo learned to rope, badly. There was always a chair for you at Mae\'s table.':'The pass was never dammed. Folks were grateful, and crossed the street anyway.',RANCH),
+    sLine('nar',P.honor>=40?'The pass was never dammed. Mateo learned to rope, badly. '+(P.pMae===2?'He still asked after you, when Mae was out of the room.':'There was always a chair for you at Mae\'s table.'):'The pass was never dammed. Folks were grateful, and crossed the street anyway.',RANCH),
     sCard('Sundown Territory','The End','The territory is still yours to ride. Bounties, strangers and duels are waiting.')],()=>chapterDone(9));
 }
 const _jobS=sheriff;sheriff=function(){if(M&&M.c>=5)return menu("<h2>Sheriff's Office</h2><p>\"I hear you're in the middle of something. Go finish it.\"</p>",[['Leave',close]]);_jobS()};

@@ -31,13 +31,7 @@ function buildingShadows({dx,dy,a}){
     for(const{pts}of near){pts[n].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath()}
     g.fill();
   }
-  /* the dim line along the foot of the walls */
-  g.lineJoin='round';g.lineCap='round';
-  for(const[width,alpha]of[[22,.10],[11,.16],[4,.24]]){
-    g.strokeStyle=`rgba(28,12,8,${alpha})`;g.lineWidth=width;g.beginPath();
-    for(const{B,C,D}of near){g.moveTo(D.x,D.y+2);g.lineTo(C.x,C.y+2);g.lineTo(B.x,B.y+2)}
-    g.stroke();
-  }
+  /* (the dim line at the foot of the walls is painted into the ground once, in fast.js) */
 }
 
 /* ----- everything else: its own outline laid flat on the ground ----- */

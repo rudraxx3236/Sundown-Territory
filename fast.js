@@ -180,7 +180,66 @@ function warmBuilding(){
   }
 }
 
+/* ===== the dim line along the foot of the walls never changes: painted into the ground once =====
+   (it was stroked afresh, three times over, on every frame) */
+const _bakeFoot=bakeGround;bakeGround=function(tx,ty){
+  const c=_bakeFoot(tx,ty),x0=tx*gSize,y0=ty*gSize,near=[];
+  for(const b of buildings){
+    const B=iso(b.x+b.w,b.y),C=iso(b.x+b.w,b.y+b.h),D=iso(b.x,b.y+b.h);
+    if(D.x-16>x0+gSize||B.x+16<x0||Math.min(B.y,D.y)-16>y0+gSize||C.y+16<y0)continue;
+    near.push({B,C,D});
+  }
+  if(!near.length)return c;
+  const k=c.getContext('2d');k.save();k.setTransform(gScale,0,0,gScale,-x0*gScale,-y0*gScale);k.lineJoin='round';k.lineCap='round';
+  for(const[width,alpha]of[[22,.10],[11,.16],[4,.24]]){
+    k.strokeStyle=`rgba(28,12,8,${alpha})`;k.lineWidth=width;k.beginPath();
+    for(const{B,C,D}of near){k.moveTo(D.x,D.y+2);k.lineTo(C.x,C.y+2);k.lineTo(B.x,B.y+2)}
+    k.stroke();
+  }
+  k.restore();return c;
+};
+dropTiles();
+
+/* ===== messages at the top of the screen queue up below the town sign =====
+   The place name, then the message, then any tip: none of them on top of another. */
+document.head.insertAdjacentHTML('beforeend',`<style>body.mock #toast{top:calc(136px * var(--ms) + 6px)}
+#tip{z-index:4}
+/* phones: the poster and the task stand clear of the thumb buttons */
+.touch #poster{right:calc(176px + env(safe-area-inset-right))!important;top:calc(8px + env(safe-area-inset-top))!important}
+.touch #obj{left:calc(10px + env(safe-area-inset-left))!important;right:auto!important;top:calc(226px + env(safe-area-inset-top))!important;transform-origin:0 0!important}
+@media (orientation:portrait){.touch #poster{right:calc(10px + env(safe-area-inset-right))!important;top:calc(44px + env(safe-area-inset-top))!important}}</style>`);
+let stackAt=0;
+const _hudStack=hud;hud=function(){
+  _hudStack();
+  const t=performance.now();if(t-stackAt<100)return;stackAt=t;
+  const tip=$('tip'),msg=$('toast'),shown=[];
+  if(msg.classList.contains('on'))shown.push(msg.getBoundingClientRect());
+  const sign=window.HUD_TOP?window.HUD_TOP+6:($('banner')?.getBoundingClientRect().bottom||40)+14;
+  /* an award, then a tip, each below whatever is already up */
+  for(const box of [$('award'),tip]){
+    if(!box||!box.classList.contains('on'))continue;
+    const top=Math.round(Math.max(sign,shown.length?shown[shown.length-1].bottom+10:sign));
+    box.style.top=top+'px';
+    shown.push({left:box.getBoundingClientRect().left,right:box.getBoundingClientRect().right,top,bottom:top+box.offsetHeight});
+  }
+  /* passing chatter keeps out of the way of a message being read */
+  for(const b of document.querySelectorAll('.say')){
+    const r=b.getBoundingClientRect();
+    b.style.visibility=shown.some(m=>r.left<m.right&&r.right>m.left&&r.top<m.bottom&&r.bottom>m.top)?'hidden':'';
+  }
+};
+
 /* the main menu's painting covers the whole window: don't draw the town underneath it */
-const _rTitle=render;render=function(){if(!sceneOn)_rTitle()};
+/* Nor is there any need to draw it again and again under an open menu: the game is paused, so the town
+   stands still, and leaving the picture alone lets the menu slide in without stuttering. */
+let stale=2;
+const _rTitle=render;render=function(){
+  if(sceneOn)return;
+  const m=$('modal');
+  if(paused&&m.classList.contains('board')&&m.style.display!=='none'){if(stale<=0)return;stale--}else stale=2;
+  _rTitle();
+};
+const _menuStill=menu;menu=function(h,b){stale=2;_menuStill(h,b)};
+addEventListener('resize',()=>{stale=3});
 
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);

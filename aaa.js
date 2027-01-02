@@ -1,7 +1,7 @@
 'use strict';
 /* Sundown Territory: the comforts of a big-budget western.
    Weapon wheel, sneaking and silent takedowns, wild plants and crafting, a field guide,
-   awards, photo mode, hit and damage markers, and a proper death screen. */
+   awards, photo mode, hit markers and a proper death screen. */
 (()=>{
 const KEEP={sage:0,yarrow:0,ginseng:0,herbs:0,made:0,silent:0,shots:0,awards:0,seen:0,visited:0};
 for(const k in KEEP){P[k]=0;KEYS.push(k);FRESH[k]=0}
@@ -108,11 +108,24 @@ const plants=[];window.PLANTS=plants;
     plants.push({x,y,t:plants.length%3,back:0});
   }
 }
+/* each lean of each kind of herb is drawn once, then copied; only the glint is drawn live */
+const HERBART=new Map();
 function drawPlant(p){
-  const q=iso(p.x,p.y),P_=PLANT[p.t],sway=Math.sin(now*1.6+p.x*3)*1.2;
-  ell(q.x,q.y,9,4,'#0003');
-  for(let i=-2;i<=2;i++){const tx=q.x+i*4+sway,ty=q.y-11-(2-Math.abs(i))*3;line(q.x+i,q.y,tx,ty,P_.leaf,1.6);ell(tx,ty,2.4,2.4,P_.c)}
-  const k=(now*.8+p.x)%4;if(k<.5){const gx=q.x+sway,gy=q.y-24,r=4*Math.sin(k*6.28);line(gx-r,gy,gx+r,gy,'#fff8c8',1);line(gx,gy-r,gx,gy+r,'#fff8c8',1)}
+  const q=iso(p.x,p.y),P_=PLANT[p.t],lean=Math.round(Math.sin(now*1.6+p.x*3)*4),sway=lean*.3,k=g.getTransform().a||1,key=p.t+'|'+lean+'|'+k;
+  let c=HERBART.get(key);
+  if(!c){
+    if(HERBART.size>120){HERBART.forEach(release);HERBART.clear()}
+    c=document.createElement('canvas');c.width=Math.ceil(32*k);c.height=Math.ceil(36*k);
+    const main=g;g=c.getContext('2d');g.setTransform(k,0,0,k,16*k,28*k);
+    try{
+      ell(0,0,9,4,'#0003');
+      for(let i=-2;i<=2;i++){const tx=i*4+sway,ty=-11-(2-Math.abs(i))*3;line(i,0,tx,ty,P_.leaf,1.6);ell(tx,ty,2.4,2.4,P_.c)}
+    }finally{g=main}
+    HERBART.set(key,c);
+  }
+  /* wholeImage: copy it as drawn, without the sunlight the figures get */
+  wholeImage.call(g,bitmap(c),q.x-16,q.y-28,c.width/k,c.height/k);
+  const t=(now*.8+p.x)%4;if(t<.5){const gx=q.x+sway,gy=q.y-24,r=4*Math.sin(t*6.28);line(gx-r,gy,gx+r,gy,'#fff8c8',1);line(gx,gy-r,gx,gy+r,'#fff8c8',1)}
 }
 ITEMS.push((items,depth,vis)=>{for(const p of plants)if(p.back<=now&&vis(p))items.push({k:depth(p),f:()=>drawPlant(p)})});
 function pick(p){
@@ -234,8 +247,8 @@ addEventListener('keydown',e=>{
 },true);
 addEventListener('keyup',e=>{if(photo)photo.held.delete(e.code)},true);
 
-/* ===================== hits, hurt and death ===================== */
-let mark=null,harm=null;
+/* ===================== hits and death ===================== */
+let mark=null;
 const _hitA=hit;hit=function(e,dmg){
   const h=e.hp;_hitA(e,dmg);
   if(e.hp<h)mark={x:e.x,y:e.y,t:performance.now(),kill:e.hp<=0};
@@ -243,16 +256,11 @@ const _hitA=hit;hit=function(e,dmg){
 const _upA=update;update=function(dt){
   if(wheelOn)dt*=.18;
   if(sneak&&P.riding)setSneak(false);
-  const x=P.x,y=P.y,hp=P.hp,calm=sneak?deer.filter(d=>d.flee<=0):null;
+  const x=P.x,y=P.y,calm=sneak?deer.filter(d=>d.flee<=0):null;
   if(sneak){keys.delete('ShiftLeft');keys.delete('ShiftRight')}
   _upA(dt);
   if(paused)return;
   if(sneak&&!ROOM.now&&Math.hypot(P.x-x,P.y-y)<1){P.x=x+(P.x-x)*.55;P.y=y+(P.y-y)*.55;if(calm)for(const d of calm)if(d.flee===3&&dist(d,P)>2.4)d.flee=0}
-  if(P.hp<hp-.5){
-    let from=null,near=1e9;
-    for(const f of[...foes,...beasts])if(f.alert&&dist(f,P)<near){near=dist(f,P);from=f}
-    if(from){const a=iso(from.x,from.y),b=iso(P.x,P.y);harm={a:Math.atan2(a.y-b.y,a.x-b.x),t:performance.now()}}
-  }
 };
 const _rnA=render;render=function(){
   _rnA();
@@ -263,13 +271,6 @@ const _rnA=render;render=function(){
     if(k>=1)mark=null;else{
       const p=iso(mark.x,mark.y),x=(p.x-cam.x)*Z+W/2,y=(p.y-26-cam.y)*Z+H/2,r=(mark.kill?13:8)+k*5,c=mark.kill?'#ff3b1f':'#fff';
       for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){line(x+a*r*.45,y+b*r*.45,x+a*r,y+b*r,'#000a',4.5);line(x+a*r*.45,y+b*r*.45,x+a*r,y+b*r,c,2.2)}
-    }
-  }
-  if(harm){
-    const k=(t-harm.t)/900;
-    if(k>=1)harm=null;else{
-      const p=iso(P.x,P.y),x=(p.x-cam.x)*Z+W/2,y=(p.y-26-cam.y)*Z+H/2;
-      g.save();g.globalAlpha=1-k;g.strokeStyle='#ff2a10';g.lineWidth=7;g.lineCap='round';g.beginPath();g.arc(x,y,Math.min(W,H)*.2,harm.a-.34,harm.a+.34);g.stroke();g.restore();
     }
   }
 };

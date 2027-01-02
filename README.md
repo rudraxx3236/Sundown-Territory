@@ -93,6 +93,7 @@ The game always draws at the screen's full sharpness. Make sure hardware acceler
 | `spice.js` | Powder kegs, grass fire, last-man slow motion, tracker's eye and insults |
 | `nemesis.js` | Wounded outlaws who yield, grudges that return and debts repaid |
 | `living.js` | Gang camp jobs, food, trust and daily perks |
+| `past.js` | The hidden-past story: clues, choices and changed endings |
 | `river.js` | Rounded banks, glassy water, ducks, fish and lily pads |
 | `colour.js` | Clearer, richer colours |
 | `layout.js` | Where things are placed around towns and the map |
