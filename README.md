@@ -94,6 +94,7 @@ The game always draws at the screen's full sharpness. Make sure hardware acceler
 | `nemesis.js` | Wounded outlaws who yield, grudges that return and debts repaid |
 | `living.js` | Gang camp jobs, food, trust and daily perks |
 | `past.js` | The hidden-past story: clues, choices and changed endings |
+| `events.js` | Random town events: robberies, stampedes and fires |
 | `river.js` | Rounded banks, glassy water, ducks, fish and lily pads |
 | `colour.js` | Clearer, richer colours |
 | `layout.js` | Where things are placed around towns and the map |

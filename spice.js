@@ -1,6 +1,6 @@
 'use strict';
-/* Sundown Territory: a little Weird West and a little Red Dead. Powder kegs and grass fires, a last-shot
-   slow motion, a tracker's eye, and words that can start a fight. */
+/* Sundown Territory: a little Weird West and a little Red Dead. Powder kegs and grass fires,
+   a tracker's eye, and words that can start a fight. */
 (()=>{
 const kegs=[],fires=[],met=new WeakSet();
 
@@ -43,17 +43,6 @@ ITEMS.push((items,depth,vis)=>{
   for(const f of fires)if(vis(f))items.push({k:depth(f),f:()=>drawFire(f)});
 });
 
-/* ===================== last man down, in slow motion ===================== */
-let fought=0,cine=0,zoomed=1;
-const _hitS=hit;hit=function(e,dmg){
-  const was=foes.includes(e)&&e.hp>0&&!e.law;
-  _hitS(e,dmg);
-  if(!was||e.hp>0)return;
-  fought++;
-  if(fought>=2&&!foes.some(f=>f.alert&&!f.flee&&!f.law&&dist(f,P)<14)){cine=1.1;fought=0;beep(90,.6,.14,'sine')}
-};
-function zoomTo(k){Z=Z/zoomed*k;zoomed=k}
-
 /* ===================== tracker's eye ===================== */
 let sense=0,rest=0;
 function look(){
@@ -81,7 +70,6 @@ function insult(){
 /* ===================== each frame ===================== */
 let scan=0,tick=0;
 const _upS=update;update=function(dt){
-  if(cine>0){cine-=dt;zoomTo(1+.2*clamp(Math.min(cine*3,(1.1-cine)*6),0,1));dt*=.3;if(cine<=0)zoomTo(1)}
   if(!paused){
     for(const k of[...kegs])for(let i=shots.length-1;i>=0;i--)if(shotNear(shots[i],k,dt)){shots.splice(i,1);blow(k);break}
   }
@@ -96,7 +84,6 @@ const _upS=update;update=function(dt){
     scan=.5;
     for(const f of foes)if(!f.law&&!met.has(f)){met.add(f);if(Math.random()<.45&&!kegs.some(k=>dist(k,f)<7))placeKeg(f)}
     for(let i=kegs.length-1;i>=0;i--)if(dist(kegs[i],P)>40)kegs.splice(i,1);
-    if(!foes.some(f=>f.alert))fought=0;
   }
   const burn=(tick-=dt)<=0;if(burn)tick=.45;
   for(let i=fires.length-1;i>=0;i--){
@@ -127,7 +114,7 @@ const _rnS=render;render=function(){
   for(const k of kegs)tag(k,'#ff5a3c','Powder');
   g.restore();
 };
-const _dieS=die;die=function(){kegs.length=fires.length=0;fought=0;cine=0;zoomTo(1);sense=0;_dieS()};
+const _dieS=die;die=function(){kegs.length=fires.length=0;sense=0;_dieS()};
 
 ACTIONS.push(['sense','Tracker’s eye','KeyY'],['insult','Insult','KeyU']);
 addEventListener('keydown',e=>{if(paused||e.repeat)return;if(e.code==='KeyY')look();if(e.code==='KeyU')insult()});
