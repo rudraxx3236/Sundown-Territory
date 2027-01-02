@@ -72,7 +72,7 @@ The game always draws at the screen's full sharpness. Make sure hardware acceler
 | `depth.js` | Soft sun shadows, ground relief and warm light |
 | `real.js` | Ground variation, shorelines and detailed rocks and plants |
 | `scenery.js` | Extra ground detail |
-| `home.js` | Main menu artwork and the registry book |
+| `home.js` | Main menu: animated painting and the hanging signboard |
 | `vigor.js` | Townsfolk activities, footprints, night lights and dodge roll |
 | `wilds.js` | Ground litter, extra props and birds |
 | `polish.js` | Gunfight tactics, menu layouts, quest list and map labels |
@@ -90,10 +90,13 @@ The game always draws at the screen's full sharpness. Make sure hardware acceler
 | `vista.js` | Mountains, the painted territory map and soft ground beyond the map edge |
 | `aaa.js` | Weapon wheel, sneaking and takedowns, plants and crafting, field guide, awards, photo mode |
 | `moves.js` | Action animations (eating, picking, digging, throwing, lasso, casting) and falling animals |
+| `spice.js` | Powder kegs, grass fire, last-man slow motion, tracker's eye and insults |
+| `nemesis.js` | Wounded outlaws who yield, grudges that return and debts repaid |
+| `living.js` | Gang camp jobs, food, trust and daily perks |
 | `river.js` | Rounded banks, glassy water, ducks, fish and lily pads |
 | `colour.js` | Clearer, richer colours |
 | `layout.js` | Where things are placed around towns and the map |
 | `mockhud.js`, `hud/` | The desktop HUD and its pictures and fonts |
-| `boardmenu.js` | Pause and other menus as a sheriff's notice board |
+| `boardmenu.js` | Pause and other menus as wooden signboards |
 | `camps.js` | Lived-in gang and outlaw camps |
 | `fast.js` | Cached drawing, lighting and shadows, and starts the game (load it last) |

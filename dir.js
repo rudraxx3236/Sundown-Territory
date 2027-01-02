@@ -40,7 +40,7 @@ function actArm(act,ap,side,at,bob){
 }
 
 /* ----- what you do with your own hands: e.emo is {k:what, u:how far through, 0 to 1} ----- */
-const KNEEL={pick:9,dig:8,stab:5};
+const KNEEL={pick:9,dig:8,stab:5,yield:9};
 function emoPose(e){
   const m=e.emo;if(!m)return{drop:0,lean:0};
   const env=clamp(Math.min(m.u*4,(1-m.u)*4),0,1),u=m.u;
@@ -60,6 +60,7 @@ function emoArm(e,side,at,bob){
       else{line(h.x,h.y,h.x+5,h.y-2,'#e8e0d0',1.6);ell(h.x+5.4,h.y-2.2,1.2,1.2,'#ff8a20')}
     });
   }
+  if(k==='yield')return[at(1,side*14,33+bob),at(3,side*13,48+bob+Math.sin(now*7+side)*.8),null];
   if(k==='pick'){const tug=Math.sin(clamp((u-.4)*4,0,1)*3.14)*5;
     return side>0?to([10,9,17],[14,4,5+tug],u>.5?h=>{line(h.x,h.y,h.x+1,h.y-7,'#4a7a2a',1.4);ell(h.x+1,h.y-7,2.2,2.2,'#f4ecc0')}:null):to([6,-9,16],[9,-4,11])}
   if(k==='dig'){const s=Math.sin(u*19)*4;

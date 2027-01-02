@@ -180,4 +180,7 @@ function warmBuilding(){
   }
 }
 
+/* the main menu's painting covers the whole window: don't draw the town underneath it */
+const _rTitle=render;render=function(){if(!sceneOn)_rTitle()};
+
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);

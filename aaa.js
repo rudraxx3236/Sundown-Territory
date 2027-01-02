@@ -100,7 +100,7 @@ function takedown(f){
 
 /* ===================== wild plants and crafting ===================== */
 const PLANT=[{k:'sage',n:'Sage',c:'#b7a8e8',leaf:'#7d9a72'},{k:'yarrow',n:'Yarrow',c:'#f6f2dc',leaf:'#5f8a3a'},{k:'ginseng',n:'Ginseng',c:'#e8402c',leaf:'#3f7a34'}];
-const plants=[];
+const plants=[];window.PLANTS=plants;
 {let s=9173;const rnd=()=>(s=s*16807%2147483647)/2147483647;
   for(let i=0;i<4000&&plants.length<150;i++){
     const x=4+rnd()*(N-8),y=4+rnd()*(N-8);

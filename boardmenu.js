@@ -1,70 +1,73 @@
 'use strict';
-/* Sundown Territory: menus as the sheriff's notice board, from the player's own design picture.
-   The pause screen is that board itself; every other menu is pinned up the same way.
+/* Sundown Territory: every menu hangs like the main menu's signboard: timber on two chains, planks for
+   choices that turn to parchment when picked, and parchment sheets for the reading.
    Conversations and the title page keep their own looks. */
 (()=>{
 document.head.insertAdjacentHTML('beforeend',`<style>
-#modal.board,#modal.pboard{background:radial-gradient(ellipse at 50% 45%,#2a160a99,#120804cc)}
-body:has(#modal.board) #prompt,body:has(#modal.pboard) #prompt{visibility:hidden}
-/* ----- every menu: a framed cork board ----- */
-#modal.board #card{box-sizing:border-box;width:min(540px,100%);display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;align-items:flex-start;gap:12px 10px;
-  padding:0 2px 4px;outline:0!important;border:36px solid transparent;border-image:url(hud/frame.webp) 108 / 36px stretch;border-radius:0;
-  background:url(hud/cork.webp) 0 0/70px 104px!important;background-origin:border-box!important;box-shadow:0 18px 40px #000c;color:#3a1e0c;overflow:auto}
+#modal.board{background:radial-gradient(ellipse at 50% 45%,#1c0e0688,#0e0603d0)}
+body:has(#modal.board) #prompt{visibility:hidden}
+#modal.board::before,#modal.board::after{content:'';position:absolute;top:0;height:50%;width:28px;background:var(--chain) repeat-y bottom;pointer-events:none}
+#modal.board::before{left:calc(50% - min(230px,40vw))}#modal.board::after{right:calc(50% - min(230px,40vw))}
+/* ----- the signboard ----- */
+#modal.board #card{position:relative;z-index:1;box-sizing:border-box;width:min(560px,100%);display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;align-items:flex-start;gap:10px 12px;
+  padding:16px 22px 22px;background:var(--timber)!important;border:4px solid #2b160b!important;border-image:none!important;border-radius:10px;outline:0!important;
+  box-shadow:inset 0 0 0 2px #c58a4a88,inset 0 0 46px #1c0c04cc,0 18px 40px #000c!important;color:#3a1e0c;overflow:auto;scrollbar-width:thin;scrollbar-color:#c58a4a #2b160b}
 #modal.board #card>*{margin:0;max-width:100%}
-#modal.board #card>h1,#modal.board #card>h2,#modal.board #card>.sheet,#modal.board #card>p,#modal.board #card>dl,#modal.board #card>div:not(.grid):not(#binds):not(.sheet),#modal.board #card .sub{box-sizing:border-box;border:12px solid transparent;border-image:url(hud/slip.webp) 26 fill / 12px stretch;filter:drop-shadow(0 3px 3px #0007)}
-#modal.board #card>h1,#modal.board #card>h2{position:relative;margin:4px 30px 0;padding:0 16px 2px;font:700 25px/1.15 'HudSerif','Zilla Slab',serif;color:#3a1e0c;text-transform:uppercase;letter-spacing:.5px;text-align:center;filter:none}
-#modal.board #card>.sheet,#modal.board #card>p,#modal.board #card>dl,#modal.board #card>div:not(.grid):not(#binds):not(.sheet),#modal.board #card .sub{width:100%;padding:0 8px;font-size:15px}
+#modal.board #card>h1,#modal.board #card>h2{width:100%;margin:0 0 4px;padding:0 6px 10px;font:400 29px/1.15 'Rye',serif;color:#f6e2ae;text-align:center;letter-spacing:.02em;text-transform:none;
+  text-shadow:0 2px 0 #b9853e,0 4px 0 #3a1c0a,0 7px 10px #000a;border:0;background:linear-gradient(90deg,#0000,#e0a85a 30%,#e0a85a 70%,#0000) bottom/100% 2px no-repeat}
+#modal.board #card>.sheet,#modal.board #card>p,#modal.board #card>dl,#modal.board #card>div:not(.grid):not(#binds):not(.sheet),#modal.board #card .sub{box-sizing:border-box;width:100%;padding:0 8px;font-size:15px;color:#3a1e0c;
+  border:12px solid transparent;border-image:url(hud/slip.webp) 26 fill / 12px stretch;filter:drop-shadow(0 4px 4px #0008)}
 #modal.board #card .sheet>:first-child{margin-top:0}#modal.board #card .sheet>:last-child{margin-bottom:0}
 #modal.board #card .sheet p{margin:7px 0}
-#modal.board #card button{box-sizing:border-box;position:relative;display:block;flex:0 1 calc(50% - 6px);width:auto;min-height:44px;margin:0;padding:1px 6px 0;
-  border:12px solid transparent!important;border-image:url(hud/slip.webp) 26 fill / 12px stretch!important;border-width:12px!important;border-radius:0;background:none;box-shadow:none;outline:0;
-  font:700 16px/1.15 'HudCond','Zilla Slab',sans-serif;text-transform:uppercase;letter-spacing:.3px;color:#3a1e0c;cursor:pointer}
-#modal.board #card>button:only-of-type{flex-basis:70%}
-/* each slip hangs from a brass pin */
-#modal.board #card>h1::before,#modal.board #card>h2::before,#modal.board #card button::before{content:'';position:absolute;left:50%;top:-18px;width:17px;height:17px;margin-left:-8px;background:url(hud/pin.webp) 0 0/100% 100%;filter:drop-shadow(0 2px 1px #0008);pointer-events:none}
-#modal.board #card button:not(:disabled):hover,#modal.board #card button:not(:disabled):focus-visible{color:#9c1a08;filter:brightness(1.07) drop-shadow(0 4px 4px #0009);translate:0 -1px}
+/* ----- planks ----- */
+#modal.board #card button{box-sizing:border-box;position:relative;display:block;flex:0 1 calc(50% - 6px);width:auto;min-height:44px;margin:0;padding:6px 26px;
+  font:400 16px/1.2 'Rye',serif;letter-spacing:.02em;text-transform:none;text-align:center;color:#f3ddb0;text-shadow:0 2px 0 #1f0f06;
+  background:var(--oldtimber)!important;border:3px solid #241208!important;border-image:none!important;border-radius:6px;box-shadow:inset 0 0 0 1px #c58a4a66,0 5px 10px #0008;outline:0;cursor:pointer;transition:translate .1s ease-out}
+#modal.board #card button::before,#modal.board #card button::after{content:'';position:absolute;top:50%;margin-top:-4px;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8d2a0,#8a6a3c 55%,#2b1a0c);box-shadow:0 1px 2px #000a;pointer-events:none}
+#modal.board #card button::before{left:9px}#modal.board #card button::after{right:9px}
+#modal.board #card button:not(:disabled):hover,#modal.board #card button:not(:disabled):focus-visible,#modal.board #card button.go{color:#3b1d0c;text-shadow:0 1px 0 #fff6;
+  background:url(hud/slip.webp) center/100% 100%!important;border-color:transparent!important;box-shadow:none;filter:drop-shadow(0 6px 7px #000a);translate:0 -1px}
+#modal.board #card button:not(:disabled):hover,#modal.board #card button:not(:disabled):focus-visible{color:#8a2414}
 #modal.board #card button:not(:disabled):active{translate:0 1px}
-#modal.board #card button:disabled{opacity:.55;cursor:default}
-#modal.board #card>.grid,#modal.board #card>#binds{width:100%;gap:10px}
+#modal.board #card button:disabled{opacity:.45;cursor:default}
+#modal.board #card>button:only-of-type{flex-basis:70%}
+#modal.board #card>.grid,#modal.board #card>#binds{width:100%;gap:9px}
 #modal.board #card>dl{display:grid}
 #modal.board #card .sub{grid-column:1/-1;margin:4px 0 0;opacity:1;text-align:center;font-size:13px}
 #modal.board #card .grid button,#modal.board #card #binds button{min-height:38px;font-size:14px}
-#modal.board #card #binds button{display:flex;text-align:left;border-width:9px!important;border-image-width:9px!important}
-#modal.board #card #binds button::before,#modal.board #card .grid button::before{width:13px;height:13px;margin-left:-6px;top:-14px}
+#modal.board #card #binds button{display:flex;align-items:center;text-align:left;font:700 14px/1.15 'HudCond','Zilla Slab',sans-serif;text-transform:uppercase}
 
-/* ----- the pause board, exactly as drawn ----- */
-#modal.pboard #card{width:auto!important;max-width:none;max-height:100%;padding:8px;border:0!important;outline:0!important;background:none!important;box-shadow:none!important;overflow:auto}
-#pb{zoom:var(--gs,1);position:relative;width:453px;height:493px;margin:0 auto;background:url(hud/board.webp) 0 0/100% 100%;filter:drop-shadow(0 14px 18px #000b)}
-#pb h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#modal.pboard #card #pb button{position:absolute;display:block;margin:0;padding:3px 0 0;border:0!important;border-radius:4px;background:none;box-shadow:none;outline:0;white-space:nowrap;
-  font:700 17.5px/1 'HudCond','Zilla Slab',sans-serif;text-transform:uppercase;color:#3a1e0c;cursor:pointer}
-#modal.pboard #card #pb button.go{font-size:25px}
-#modal.pboard #card #pb button:hover,#modal.pboard #card #pb button:focus-visible{color:#9c1a08;background:#fff6d455;box-shadow:0 0 0 2px #ffd45a,0 0 12px #ffb428}
-#pb .county{position:absolute;left:0;width:100%;top:74px;margin:0;text-align:center;font:700 12px/1.2 'HudCond','Zilla Slab',sans-serif;text-transform:uppercase;color:#3a1e0c;pointer-events:none}
-#modal.pboard #card #pb button.low{font-size:14.5px}
-#modal.pboard #card #pb p.speed{position:absolute;left:0;width:100%;top:449px;margin:0;text-align:center;font:700 11.5px/1.2 'HudCond','Zilla Slab',sans-serif;color:#2e1808;text-shadow:0 1px 0 #f0cf9c88}
+/* ----- the pause sign: the same planks, set out in rows ----- */
+#modal.board.pause #card{zoom:var(--gs,1);display:grid;grid-template-columns:repeat(12,1fr);gap:11px 10px;width:min(500px,100%);max-height:100%}
+#modal.board.pause #card>*{grid-column:span 4}
+#modal.board.pause #card button{padding:4px 19px;font-size:14px;white-space:nowrap;min-width:0}
+#modal.board.pause::before{left:calc(50% - 205px * var(--gs,1))}#modal.board.pause::after{right:calc(50% - 205px * var(--gs,1))}
+#modal.board.pause #card>h2,#modal.board.pause #card>.county,#modal.board.pause #card>button.go,#modal.board.pause #card>p.speed{grid-column:1/-1}
+#modal.board.pause #card>button.go{min-height:58px;font-size:23px}
+#modal.board.pause #card>button.wide{grid-column:span 6}
+#modal.board.pause #card>button.low{grid-column:span 6;min-height:36px;padding:2px 22px;font:700 13.5px/1 'HudCond','Zilla Slab',sans-serif;text-transform:uppercase}
+#modal.board #card>p.county,#modal.board #card>p.speed{padding:0;border:0;filter:none;text-align:center;font:700 11.5px/1.3 'HudCond','Zilla Slab',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#e8c99a}
+#modal.board #card>p.county{margin:-8px 0 0}
+#modal.board #card>p.speed{letter-spacing:.06em}
 </style>`);
 
-/* where each slip sits on the board: left, top, width, height */
-const SLOTS=[
-  [/^Back to/,[97,112,256,54],'go'],[/^Map$/,[51,185,97,40]],[/^Journal$/,[175,185,101,40]],[/^Quests$/,[304,185,97,40]],
-  [/^Satchel/,[46,242,97,40],'','Satchel'],[/^Story so far/,[161,242,128,40]],[/^Controls$/,[305,242,104,40]],
-  [/^Difficulty/,[52,303,177,40]],[/^Volume/,[245,303,133,40]],[/^Sound/,[92,357,107,39]],[/^Main menu/,[248,357,112,39]],
-  [/^Full screen/,[30,409,128,37],'low'],[/^Zoom in/,[164,409,72,37],'low'],[/^Zoom out/,[242,409,78,37],'low'],[/^Speed test/,[326,409,97,37],'low','Speed test']];
+/* the pause list, in the order it is hung */
+const ROWS=[[/^Back to/,'go'],[/^Map$/],[/^Journal$/],[/^Quests$/],[/^Satchel/,'','Satchel'],[/^Story so far/],[/^Controls$/],
+  [/^Difficulty/,'wide'],[/^Volume/,'wide'],[/^Sound/,'wide'],[/^Main menu/,'wide'],
+  [/^Full screen/,'low'],[/^Zoom in/,'low'],[/^Zoom out/,'low'],[/^Speed test/,'low','Speed test']];
 
-const fit=()=>$('modal').style.setProperty('--gs',clamp(Math.min(innerWidth/940,(innerHeight-20)/(innerHeight<600?560:800)),.62,1.55).toFixed(3));
+const fit=()=>$('modal').style.setProperty('--gs',clamp(Math.min(innerWidth/560,(innerHeight-16)/520),.6,1.35).toFixed(3));
 addEventListener('resize',fit);
 
 function lay(){
   const c=$('card'),all=[...c.querySelectorAll('button')],speed=[...c.querySelectorAll('p')].find(p=>/^Speed:/.test(p.textContent));
-  const board=document.createElement('div');board.id='pb';
-  board.innerHTML='<h2>Paused</h2><p class="county">Sundown County · Sheriff\'s Office</p>';
-  for(const[re,[x,y,w,h],cls,label]of SLOTS){const b=all.find(b=>re.test(b.textContent));if(!b)continue;
-    if(label)b.textContent=label;b.className=cls||'';b.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;board.appendChild(b)}
-  if(speed){speed.className='speed';board.appendChild(speed)}
-  c.innerHTML='';c.append(board);$('prompt').textContent='';
-  const m=$('modal');m.classList.remove('board');m.classList.add('pboard');fit();
-  board.querySelector('button')?.focus({preventScroll:true});c.scrollTop=0;
+  c.innerHTML='<h2>Paused</h2><p class="county">Sundown County · Sheriff\'s Office</p>';
+  for(const[re,cls,label]of ROWS){const b=all.find(b=>re.test(b.textContent));if(!b)continue;
+    if(label)b.textContent=label;b.className=cls||'';b.style.cssText='';c.appendChild(b)}
+  if(speed){speed.className='speed';c.appendChild(speed)}
+  $('prompt').textContent='';
+  $('modal').classList.add('board','pause');fit();
+  c.querySelector('button')?.focus({preventScroll:true});c.scrollTop=0;
 }
 
 /* gather a menu's words onto one sheet of paper */
@@ -80,12 +83,12 @@ function pinUp(){
 
 let titling=false;
 const _menuB=menu;menu=function(h,b){
-  const m=$('modal');m.classList.remove('pboard','board');_menuB(h,b);$('prompt').textContent='';
+  const m=$('modal');m.classList.remove('pause','board');_menuB(h,b);$('prompt').textContent='';
   if(titling||m.classList.contains('talk')||m.classList.contains('title'))return;
   m.classList.add('board');pinUp();
 };
-const _closeB=close;close=function(){$('modal').classList.remove('pboard','board');_closeB()};
-const _titleB=title;title=function(){$('modal').classList.remove('pboard','board');titling=true;try{_titleB()}finally{titling=false}};
+const _closeB=close;close=function(){$('modal').classList.remove('pause','board');_closeB()};
+const _titleB=title;title=function(){$('modal').classList.remove('pause','board');titling=true;try{_titleB()}finally{titling=false}};
 const _pauseB=pause;pause=function(){if(testing)return;_pauseB();lay()};
 /* the story recap also sits with the journal */
 const _journalB=journal;journal=function(){
